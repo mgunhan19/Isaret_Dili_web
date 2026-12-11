@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* 1. Ana Renk (Derin Çam Yeşili) */
+  --brand: #134e4a;
+  --brand-hover: #0f3f3c;
+  --brand-soft: #e6f0ee;
+
+  /* 2. Vurgu Rengi (Sıcak Terracotta) */
+  --accent: #e86a33;
+  --accent-hover: #d15824;
+  --accent-soft: #fbece4;
+
+  /* 3. Nötr Palet (Kırık Beyaz / Krem & Koyu Kömür-Yeşil) */
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --surface-muted: #f2eee6;
+  --border: #e4dfd4;
+  --ink: #16221e;
+  --ink-muted: #586963;
+  --dot-color: rgba(19, 78, 74, 0.06);
+}
+
+.dark {
+  --brand: #2b7a70;
+  --brand-hover: #358f83;
+  --brand-soft: #17342e;
+
+  --accent: #f07d47;
+  --accent-hover: #e06b35;
+  --accent-soft: #312119;
+
+  --bg: #0f1f1a;
+  --surface: #152a24;
+  --surface-muted: #1b342d;
+  --border: #254038;
+  --ink: #f2efe9;
+  --ink-muted: #9bb0a8;
+  --dot-color: rgba(242, 239, 233, 0.045);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+}
+
+/* Çok hafif, belli belirsiz nokta ızgarası */
+.handlingo-canvas {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
