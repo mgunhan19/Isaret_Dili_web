@@ -73,10 +73,132 @@ Yönerge doğrultusunda **4 zorunlu** ve **2 seçmeli** oyunlaştırma ögesi se
 
 ---
 
-## 🛠️ Planlanan Teknoloji Yığını
+## 🛠️ Teknoloji Yığını
 
-- **Framework:** Next.js (App Router) & TypeScript
-- **Veritabanı & ORM:** PostgreSQL & Prisma ORM (migration + `prisma/seed.ts`)
-- **Kimlik Doğrulama:** Auth.js / NextAuth (hash'lenmiş parolalar, `PLAYER` ve `ADMIN` rolleri)
+- **Framework:** Next.js 16 (App Router) & TypeScript
+- **Veritabanı & ORM:** PostgreSQL & Prisma ORM (8 ilişkili tablo, migration + `prisma/seed.ts`)
+- **Kimlik Doğrulama:** `scrypt` tuzlu parola hash + `jose` imzalı `httpOnly` JWT çerez + DAL (Hafta 12 mimarisi; `oyuncu` ve `yonetici` rolleri)
+- **Doğrulama:** Zod 4 (ortak sunucu şemaları)
 - **Arayüz:** Tailwind CSS (mobil/tablet/masaüstü responsive + Dark Mode)
 - **Dağıtım:** Vercel + Yönetilen PostgreSQL (Neon / Supabase)
+
+---
+
+## 🗄️ Veritabanı Mimarisi ve ER Diyagramı
+
+HandLingo veritabanı 3NF normalizasyon ilkelerine göre **8 ilişkili tablo** ile tasarlanmıştır (`prisma/schema.prisma`):
+
+```mermaid
+erDiagram
+    KULLANICILAR ||--o{ DERS_TAMAMLAMALARI : "tamamlar"
+    DERSLER ||--o{ DERS_TAMAMLAMALARI : "icerir"
+    KULLANICILAR ||--o{ PUAN_KAYITLARI : "kazanir"
+    KULLANICILAR ||--o{ KULLANICI_ROZETLERI : "sahip_olur"
+    ROZETLER ||--o{ KULLANICI_ROZETLERI : "verilir"
+    KULLANICILAR ||--o{ KULLANICI_GOREVLERI : "katilir"
+    GOREVLER ||--o{ KULLANICI_GOREVLERI : "atanir"
+
+    KULLANICILAR {
+        int id PK
+        varchar ad
+        text eposta UK
+        text parola_hash
+        enum rol
+        int toplam_xp
+        int gunluk_seri
+        timestamptz son_aktivite_tarihi
+        int hatasiz_oturum_sayisi
+        timestamptz olusturma_tarihi
+    }
+
+    DERSLER {
+        varchar id PK
+        enum tur
+        varchar metin
+        text gorsel_url
+        text video_url
+        text aciklama
+        enum zorluk
+        text kaynak_url
+        enum durum
+    }
+
+    DERS_TAMAMLAMALARI {
+        int id PK
+        int kullanici_id FK
+        varchar ders_id FK
+        int dogruluk_yuzdesi
+        boolean hatasiz_mi
+        boolean ilk_tamamlama_mi
+        timestamptz tamamlanma_tarihi
+    }
+
+    PUAN_KAYITLARI {
+        int id PK
+        int kullanici_id FK
+        varchar eylem
+        int xp
+        timestamptz tarih
+    }
+
+    ROZETLER {
+        int id PK
+        varchar kod UK
+        varchar ad UK
+        text aciklama
+        text kosul_metni
+        enum kosul_tipi
+        int hedef_deger
+        boolean nadir
+    }
+
+    KULLANICI_ROZETLERI {
+        int kullanici_id PK,FK
+        int rozet_id PK,FK
+        timestamptz kazanma_tarihi
+    }
+
+    GOREVLER {
+        int id PK
+        varchar baslik UK
+        text aciklama
+        int hedef_sayi
+        int xp
+        enum zorluk
+        text son_tarih
+        boolean aktif
+    }
+
+    KULLANICI_GOREVLERI {
+        int kullanici_id PK,FK
+        int gorev_id PK,FK
+        int mevcut_ilerleme
+        boolean tamamlandi_mi
+        timestamptz tamamlanma_tarihi
+    }
+```
+
+### Kurulum ve Yerelde Çalıştırma
+
+```bash
+# 1. Bağımlılıkları yükleyin
+npm install
+
+# 2. .env.example dosyasını .env.local olarak kopyalayıp DATABASE_URL ve gizli anahtarları girin
+
+# 3. Veritabanı migration'larını çalıştırın ve Prisma istemcisini üretin
+npm run db:migrate
+
+# 4. Örnek ders, rozet, görev ve demo kullanıcı verilerini yükleyin
+npm run db:seed
+
+# 5. Geliştirme sunucusunu başlatın
+npm run dev
+```
+
+### Demo Hesapları (Seed Verisi)
+
+| Rol | E-posta | Parola |
+| :--- | :--- | :--- |
+| **Yönetici** | `admin@handlingo.dev` | `Admin123!` |
+| **Oyuncu** | `oyuncu@handlingo.dev` | `Oyuncu123!` |

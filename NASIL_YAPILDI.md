@@ -43,11 +43,16 @@ Bu dosya, projede **hangi parçanın nerede olduğunu**, **verilerin nereden ve 
 
 ---
 
-## 3. Hafta 11 Ders Notu — Next.js Back-end Mimarisi (Uygulanacak Kurallar)
+## 3. Hafta 7 & Hafta 11 Ders Notları — Veri Çekme, API ve Back-end Mimarisi
 
-**Kaynak:** *Hafta 11 Ders Notu — Next.js ile Back-end Geliştirme*
+**Kaynaklar:** *Hafta 7 Ders Notu — Veri Çekme ve API Route'ları* · *Hafta 11 Ders Notu — Next.js ile Back-end Geliştirme*
 
-### İsteğin Sunucudaki Katmanları
+### Hafta 7 Temel Kavramları (Uygulanan Kurallar)
+- **Route Handlers (`route.ts`):** HTTP metotlarıyla aynı adlı fonksiyonlar (`GET`, `POST`, `PATCH`, `DELETE`), `Response.json()`, durum kodları (`200`, `201`, `400`, `404`), dinamik segment (`await params`), sorgu parametreleri (`NextRequest` + `nextUrl.searchParams`).
+- **Server Actions (`"use server"`):** Formların doğrudan `action={...}` ile sunucuya veri göndermesi, `formData.get(...)` ile veri okuma, `revalidatePath(...)` ile güncel liste yenileme.
+- **Sunucuda Veri Çekme & Caching:** Sunucu bileşenlerinde `async/await` ile doğrudan veri katmanını çağırma; tazeleme stratejileri (`force-cache`, `revalidate`, `revalidatePath`, `force-dynamic`).
+
+### İsteğin Sunucudaki Katmanları (Hafta 11)
 `İstemci İsteği → proxy.ts (ön kontrol / 401) → route.ts (isteği okur) → Zod 4 şema doğrulama (400) → Veri katmanı (server-only) → Yanıt (200 / 201 / 204)`
 
 ### Temel Kurallar ve Kullanılacak Yapılar
@@ -99,3 +104,9 @@ Bu dosya, projede **hangi parçanın nerede olduğunu**, **verilerin nereden ve 
   - **Hero & Marka Logosu:** Özel geometrik SVG logo (`HandLingoLogo.tsx`) ve düz renkli TİD harf kartları (A, B, C) illüstrasyonu (`HeroKartIllustrasyon.tsx`) eklendi; başlıkta yalnızca *"XP Kazan"* vurgulu.
   - **İkonlar & Kartlar:** Tüm emojiler kaldırılıp tek tip çizgi kalınlığına sahip `lucide-react` ikonlarına geçildi; kartlarda `1px` border, `8–12px` köşe yuvarlama ve düz buton stili kullanıldı.
   - **Tipografi:** `next/font/google` ile başlıklar için **Bricolage Grotesque**, gövde metni için **DM Sans** eklendi.
+- **PostgreSQL + Prisma ORM Veritabanı Katmanı (Hafta 9 & Final):**
+  - `prisma@6`, `@prisma/client@6`, `dotenv`, `dotenv-cli` ve `tsx` kuruldu.
+  - `prisma/schema.prisma` içinde 3NF uyumlu **8 ilişkili tablo** tanımlandı: `kullanicilar`, `dersler`, `ders_tamamlamalari`, `puan_kayitlari`, `rozetler`, `kullanici_rozetleri` (bileşik PK), `gorevler`, `kullanici_gorevleri` (bileşik PK).
+  - `backend/prisma.ts` (`server-only` + `globalThis` tekil Prisma istemcisi) ve `prisma/seed.ts` (TİD dersleri, 6 rozet, 4 görev, `scrypt` tuzlu parola hash'li demo yönetici/oyuncu + örnek kullanıcılar ve puan/rozet geçmişleri) yazıldı.
+  - `backend/gorevDeposu.ts` bellek içi `globalThis` dizisinden gerçek Prisma (`prisma.gorev`) sorgularına geçirildi; `P2002` çakışma ve `P2025` bulunamadı hataları yönetildi.
+  - `README.md` içine Mermaid ER diyagramı, kurulum komutları (`db:migrate`, `db:seed`) ve demo hesap bilgileri eklendi.

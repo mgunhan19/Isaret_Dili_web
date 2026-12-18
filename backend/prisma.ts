@@ -1,0 +1,18 @@
+import "server-only";
+import { PrismaClient } from "@prisma/client";
+
+// Next.js geliştirme modunda hot-reload sırasında çok sayıda DB bağlantısı
+// açılmasını önlemek için Prisma istemcisini globalThis üzerinde tekil tutuyoruz.
+const globalForPrisma = globalThis as unknown as {
+  handlingoPrisma?: PrismaClient;
+};
+
+export const prisma =
+  globalForPrisma.handlingoPrisma ??
+  new PrismaClient({
+    log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
+  });
+
+if (process.env.NODE_ENV !== "production") {
+  globalForPrisma.handlingoPrisma = prisma;
+}

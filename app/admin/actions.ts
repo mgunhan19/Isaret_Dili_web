@@ -2,6 +2,7 @@
 
 import * as z from "zod";
 import { revalidatePath } from "next/cache";
+import { Prisma } from "@prisma/client";
 import { gorevOlustur, gorevSil } from "@/backend/gorevDeposu";
 import { AdminGirisSemasi, GorevOlusturSemasi } from "@/backend/semalar";
 
@@ -77,7 +78,20 @@ export async function gorevEkleAction(
     };
   }
 
-  await gorevOlustur(sonuc.data);
+  try {
+    await gorevOlustur(sonuc.data);
+  } catch (e) {
+    if (
+      e instanceof Prisma.PrismaClientKnownRequestError &&
+      e.code === "P2002"
+    ) {
+      return {
+        hatalar: { baslik: ["Bu başlıkla kayıtlı bir görev zaten var"] },
+        degerler: ham,
+      };
+    }
+    throw e;
+  }
   revalidatePath("/gorevler");
   revalidatePath("/admin");
 

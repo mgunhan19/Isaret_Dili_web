@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
+import { Prisma } from "@prisma/client";
 import { gorevleriListele, gorevOlustur } from "@/backend/gorevDeposu";
 import { GorevOlusturSemasi, ListeSorgusu } from "@/backend/semalar";
 import { dogrulamaHatasi, govdeOku, hata } from "@/backend/api";
@@ -39,6 +40,12 @@ export async function POST(request: Request) {
       headers: { Location: `/api/gorevler/${yeni.id}` },
     });
   } catch (e) {
+    if (
+      e instanceof Prisma.PrismaClientKnownRequestError &&
+      e.code === "P2002"
+    ) {
+      return hata(409, "Bu başlıkla kayıtlı bir görev zaten var");
+    }
     console.error("Görev oluşturulamadı:", e);
     return hata(500, "Beklenmeyen bir hata oluştu");
   }

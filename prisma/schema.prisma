@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rol {
+  oyuncu
+  yonetici
+}
+
+enum TidTur {
+  harf
+  kelime
+}
+
+enum Zorluk {
+  kolay
+  orta
+  zor
+}
+
+enum TidDurum {
+  tam
+  eksik
+  icerik_yok
+}
+
+enum RozetKosulTipi {
+  dersSayisi
+  hatasizOturum
+  gunlukSeri
+  gorevSayisi
+  toplamXp
+}
+
+model Kullanici {
+  id                  Int             @id @default(autoincrement())
+  ad                  String          @db.VarChar(60)
+  eposta              String          @unique
+  parolaHash          String          @map("parola_hash")
+  rol                 Rol             @default(oyuncu)
+  toplamXp            Int             @default(0) @map("toplam_xp")
+  gunlukSeri          Int             @default(0) @map("gunluk_seri")
+  sonAktiviteTarihi   DateTime?       @map("son_aktivite_tarihi") @db.Timestamptz
+  hatasizOturumSayisi Int             @default(0) @map("hatasiz_oturum_sayisi")
+  olusturmaTarihi     DateTime        @default(now()) @map("olusturma_tarihi") @db.Timestamptz
+
+  dersTamamlamalari   DersTamamlama[]
+  puanKayitlari       PuanKaydi[]
+  rozetler            KullaniciRozet[]
+  gorevler            KullaniciGorev[]
+
+  @@map("kullanicilar")
+}
+
+model Ders {
+  id              String          @id @db.VarChar(80)
+  tur             TidTur
+  metin           String          @db.VarChar(100)
+  gorselUrl       String?         @map("gorsel_url")
+  videoUrl        String?         @map("video_url")
+  aciklama        String
+  zorluk          Zorluk          @default(kolay)
+  kaynakUrl       String?         @map("kaynak_url")
+  durum           TidDurum        @default(tam)
+  olusturmaTarihi DateTime        @default(now()) @map("olusturma_tarihi") @db.Timestamptz
+
+  tamamlamalar    DersTamamlama[]
+
+  @@map("dersler")
+}
+
+model DersTamamlama {
+  id               Int       @id @default(autoincrement())
+  kullaniciId      Int       @map("kullanici_id")
+  dersId           String    @map("ders_id") @db.VarChar(80)
+  dogrulukYuzdesi  Int       @map("dogruluk_yuzdesi")
+  hatasizMi        Boolean   @default(false) @map("hatasiz_mi")
+  ilkTamamlamaMi   Boolean   @default(true) @map("ilk_tamamlama_mi")
+  tamamlanmaTarihi DateTime  @default(now()) @map("tamamlanma_tarihi") @db.Timestamptz
+
+  kullanici        Kullanici @relation(fields: [kullaniciId], references: [id], onDelete: Cascade)
+  ders             Ders      @relation(fields: [dersId], references: [id], onDelete: Cascade)
+
+  @@index([kullaniciId, dersId])
+  @@map("ders_tamamlamalari")
+}
+
+model PuanKaydi {
+  id          Int       @id @default(autoincrement())
+  kullaniciId Int       @map("kullanici_id")
+  eylem       String    @db.VarChar(160)
+  xp          Int
+  tarih       DateTime  @default(now()) @db.Timestamptz
+
+  kullanici   Kullanici @relation(fields: [kullaniciId], references: [id], onDelete: Cascade)
+
+  @@index([kullaniciId, tarih])
+  @@map("puan_kayitlari")
+}
+
+model Rozet {
+  id              Int              @id @default(autoincrement())
+  kod             String           @unique @db.VarChar(50)
+  ad              String           @unique @db.VarChar(80)
+  aciklama        String
+  kosulMetni      String           @map("kosul_metni")
+  kosulTipi       RozetKosulTipi   @map("kosul_tipi")
+  hedefDeger      Int              @map("hedef_deger")
+  nadir           Boolean          @default(false)
+  olusturmaTarihi DateTime         @default(now()) @map("olusturma_tarihi") @db.Timestamptz
+
+  kullanicilar    KullaniciRozet[]
+
+  @@map("rozetler")
+}
+
+model KullaniciRozet {
+  kullaniciId   Int       @map("kullanici_id")
+  rozetId       Int       @map("rozet_id")
+  kazanmaTarihi DateTime  @default(now()) @map("kazanma_tarihi") @db.Timestamptz
+
+  kullanici     Kullanici @relation(fields: [kullaniciId], references: [id], onDelete: Cascade)
+  rozet         Rozet     @relation(fields: [rozetId], references: [id], onDelete: Cascade)
+
+  @@id([kullaniciId, rozetId])
+  @@map("kullanici_rozetleri")
+}
+
+model Gorev {
+  id              Int              @id @default(autoincrement())
+  baslik          String           @unique @db.VarChar(80)
+  aciklama        String           @default("")
+  hedefSayi       Int              @default(1) @map("hedef_sayi")
+  xp              Int
+  zorluk          Zorluk           @default(kolay)
+  sonTarih        String           @default("Pazar 23:59") @map("son_tarih")
+  aktif           Boolean          @default(true)
+  olusturmaTarihi DateTime         @default(now()) @map("olusturma_tarihi") @db.Timestamptz
+
+  kullanicilar    KullaniciGorev[]
+
+  @@map("gorevler")
+}
+
+model KullaniciGorev {
+  kullaniciId      Int       @map("kullanici_id")
+  gorevId          Int       @map("gorev_id")
+  mevcutIlerleme   Int       @default(0) @map("mevcut_ilerleme")
+  tamamlandiMi     Boolean   @default(false) @map("tamamlandi_mi")
+  tamamlanmaTarihi DateTime? @map("tamamlanma_tarihi") @db.Timestamptz
+
+  kullanici        Kullanici @relation(fields: [kullaniciId], references: [id], onDelete: Cascade)
+  gorev            Gorev     @relation(fields: [gorevId], references: [id], onDelete: Cascade)
+
+  @@id([kullaniciId, gorevId])
+  @@map("kullanici_gorevleri")
+}
