@@ -1,17 +1,15 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
-import { Gorev, Oyuncu, Rol, Rozet } from "@/backend/tipler";
-import { BASLANGIC_GOREVLERI, ORNEK_OYUNCULAR, ROZETLER } from "@/backend/veriler";
+import { Gorev, Oyuncu, Rozet } from "@/backend/tipler";
+import { BASLANGIC_GOREVLERI, ROZETLER } from "@/backend/veriler";
 
 interface OturumContextTipi {
-  oyuncu: Oyuncu;
-  oyuncular: Oyuncu[];
+  oyuncu: Oyuncu | null; // null: giriş yapılmamış
   rozetler: Rozet[];
   gorevler: Gorev[];
   dersTamamla: (dersId: string, dersBaslik: string, hatasizMi: boolean) => number;
   gorevTamamla: (gorevId: string) => void;
-  rolDegistir: (yeniRol: Rol) => void;
   yeniRozetEkle: (rozet: Rozet) => void;
   rozetSil: (rozetId: string) => void;
   yeniGorevEkle: (gorev: Gorev) => void;
@@ -21,29 +19,23 @@ interface OturumContextTipi {
 const OturumContext = createContext<OturumContextTipi | null>(null);
 
 export default function OturumSaglayici({
+  baslangicOyuncu,
   children,
 }: {
+  baslangicOyuncu: Oyuncu | null;
   children: React.ReactNode;
 }) {
-  const [oyuncular, setOyuncular] = useState<Oyuncu[]>(ORNEK_OYUNCULAR);
-  const [aktifOyuncuId] = useState<string>(ORNEK_OYUNCULAR[0].id);
+  const [oyuncu, setOyuncu] = useState<Oyuncu | null>(baslangicOyuncu);
   const [rozetler, setRozetler] = useState<Rozet[]>(ROZETLER);
   const [gorevler, setGorevler] = useState<Gorev[]>(BASLANGIC_GOREVLERI);
-
-  const oyuncu =
-    oyuncular.find((o) => o.id === aktifOyuncuId) ?? oyuncular[0];
-
-  const oyuncuyuGuncelle = (guncelOyuncu: Oyuncu) => {
-    setOyuncular((onceki) =>
-      onceki.map((o) => (o.id === guncelOyuncu.id ? guncelOyuncu : o))
-    );
-  };
 
   const dersTamamla = (
     dersId: string,
     dersBaslik: string,
     hatasizMi: boolean
   ): number => {
+    if (!oyuncu) return 0;
+
     const dahaOnceTamamlandi = oyuncu.tamamlananDersler.includes(dersId);
     const temelXp = dahaOnceTamamlandi ? 10 : 25;
     const bonusXp = hatasizMi ? 10 : 0;
@@ -81,11 +73,13 @@ export default function OturumSaglayici({
       puanGecmisi: [...yeniKayitlar, ...oyuncu.puanGecmisi],
     };
 
-    oyuncuyuGuncelle(guncelOyuncu);
+    setOyuncu(guncelOyuncu);
     return kazanilanXp;
   };
 
   const gorevTamamla = (gorevId: string) => {
+    if (!oyuncu) return;
+
     const hedefGorev = gorevler.find((g) => g.id === gorevId);
     if (!hedefGorev || hedefGorev.tamamlandiMi) return;
     if (hedefGorev.mevcutIlerleme < hedefGorev.hedefSayi) return;
@@ -112,11 +106,7 @@ export default function OturumSaglayici({
       ],
     };
 
-    oyuncuyuGuncelle(guncelOyuncu);
-  };
-
-  const rolDegistir = (yeniRol: Rol) => {
-    oyuncuyuGuncelle({ ...oyuncu, rol: yeniRol });
+    setOyuncu(guncelOyuncu);
   };
 
   const yeniRozetEkle = (rozet: Rozet) => {
@@ -139,12 +129,10 @@ export default function OturumSaglayici({
     <OturumContext.Provider
       value={{
         oyuncu,
-        oyuncular,
         rozetler,
         gorevler,
         dersTamamla,
         gorevTamamla,
-        rolDegistir,
         yeniRozetEkle,
         rozetSil,
         yeniGorevEkle,

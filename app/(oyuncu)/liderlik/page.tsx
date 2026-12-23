@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { liderlikOyunculariniGetir } from "@/backend/oyuncular";
 import LiderlikTablosuIstemci from "./LiderlikTablosuIstemci";
 
 export const metadata: Metadata = {
@@ -6,7 +7,9 @@ export const metadata: Metadata = {
   description: "Haftalık ve tüm zamanlar XP sıralamasını görüntüleyin.",
 };
 
-export default function LiderlikSayfasi() {
+export default async function LiderlikSayfasi() {
+  const oyuncular = await liderlikOyunculariniGetir();
+
   return (
     <div className="space-y-8">
       <div className="border-b border-line pb-5">
@@ -21,7 +24,7 @@ export default function LiderlikSayfasi() {
         </p>
       </div>
 
-      <LiderlikTablosuIstemci />
+      <LiderlikTablosuIstemci oyuncular={oyuncular} />
     </div>
   );
 }

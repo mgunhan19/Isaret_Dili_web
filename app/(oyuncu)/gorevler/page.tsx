@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Target } from "lucide-react";
+import { girisGerekli } from "@/backend/dal";
 import { gorevleriListele } from "@/backend/gorevDeposu";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function GorevlerSayfasi() {
+  await girisGerekli(); // proxy olsa da olmasa da kontrol burada
   const gorevler = await gorevleriListele({ aktif: true });
 
   return (

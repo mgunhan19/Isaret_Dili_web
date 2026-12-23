@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { gorevleriListele } from "@/backend/gorevDeposu";
+import { mevcutKullanici } from "@/backend/dal";
+import HesapFormu from "@/frontend/components/HesapFormu";
+import { adminGirisYap } from "./actions";
 import AdminPaneliIstemci from "./AdminPaneliIstemci";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +13,26 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminSayfasi() {
+  // Yetki yoksa panel verisi hiç okunmaz ve tarayıcıya gönderilmez
+  const kullanici = await mevcutKullanici();
+  if (kullanici?.rol !== "yonetici") {
+    return (
+      <div className="max-w-md mx-auto mt-8 p-6 bg-surface rounded-xl border border-line space-y-5">
+        <div>
+          <h1 className="font-display text-xl font-semibold text-ink">
+            Yönetici Girişi
+          </h1>
+          {kullanici && (
+            <p className="mt-1 text-xs text-ink-muted">
+              {kullanici.ad} hesabının yönetici yetkisi yok.
+            </p>
+          )}
+        </div>
+        <HesapFormu eylem={adminGirisYap} />
+      </div>
+    );
+  }
+
   const sunucuGorevleri = await gorevleriListele();
 
   return (

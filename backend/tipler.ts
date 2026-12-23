@@ -66,6 +66,12 @@ export interface Oyuncu {
   puanGecmisi: PuanKaydi[];
 }
 
+// Liderlik tablosunda herkese gösterilen alanlar
+export type LiderlikOyuncusu = Pick<
+  Oyuncu,
+  "id" | "ad" | "toplamXp" | "haftalikXp" | "gunlukSeri"
+>;
+
 export interface SeviyeBilgisi {
   seviye: number;
   unvan: string;

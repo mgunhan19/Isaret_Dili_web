@@ -2,54 +2,47 @@
 
 import * as z from "zod";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { gorevOlustur, gorevSil } from "@/backend/gorevDeposu";
-import { AdminGirisSemasi, GorevOlusturSemasi } from "@/backend/semalar";
+import { GirisSemasi, GorevOlusturSemasi } from "@/backend/semalar";
+import { kimlikDogrula, mevcutKullanici } from "@/backend/dal";
+import { oturumOlustur, oturumSil } from "@/backend/oturum";
+import type { HesapDurumu } from "@/app/hesap/actions";
 
-export type GirisFormDurumu = {
-  basarili?: boolean;
-  genelHata?: string;
-  hatalar?: Partial<Record<string, string[]>>;
-  degerler?: Record<string, string>;
-};
-
+// Yönetici panelinin kendi giriş ekranı: hesap doğru olsa bile rol de kontrol edilir
 export async function adminGirisYap(
-  _onceki: GirisFormDurumu,
+  _onceki: HesapDurumu,
   formData: FormData
-): Promise<GirisFormDurumu> {
+): Promise<HesapDurumu> {
   const ham = {
-    email: String(formData.get("email") ?? ""),
-    sifre: String(formData.get("sifre") ?? ""),
+    eposta: String(formData.get("eposta") ?? ""),
+    parola: String(formData.get("parola") ?? ""),
   };
+  const degerler = { eposta: ham.eposta };
 
-  const sonuc = AdminGirisSemasi.safeParse(ham);
+  const sonuc = GirisSemasi.safeParse(ham);
   if (!sonuc.success) {
-    return {
-      hatalar: z.flattenError(sonuc.error).fieldErrors,
-      degerler: { email: ham.email },
-    };
+    return { hatalar: z.flattenError(sonuc.error).fieldErrors, degerler };
   }
 
-  const beklenenEmail = process.env.ADMIN_EMAIL;
-  const beklenenSifre = process.env.ADMIN_PASSWORD;
-
-  if (
-    !beklenenEmail ||
-    !beklenenSifre ||
-    sonuc.data.email !== beklenenEmail ||
-    sonuc.data.sifre !== beklenenSifre
-  ) {
-    return {
-      genelHata: "Hatalı yönetici e-posta veya şifresi.",
-      degerler: { email: ham.email },
-    };
+  const kullanici = await kimlikDogrula(sonuc.data.eposta, sonuc.data.parola);
+  if (kullanici?.rol !== "yonetici") {
+    return { mesaj: "Hatalı yönetici e-postası veya parolası.", degerler };
   }
 
-  return { basarili: true };
+  await oturumOlustur({ kullaniciId: kullanici.id, rol: kullanici.rol });
+  redirect("/admin");
+}
+
+export async function adminCikisYap() {
+  await oturumSil();
+  redirect("/admin");
 }
 
 export type GorevFormDurumu = {
   basarili?: boolean;
+  mesaj?: string;
   hatalar?: Partial<Record<string, string[]>>;
   degerler?: Record<string, string>;
 };
@@ -58,6 +51,11 @@ export async function gorevEkleAction(
   _onceki: GorevFormDurumu,
   formData: FormData
 ): Promise<GorevFormDurumu> {
+  // Form yalnızca yöneticiye gösterilse de Server Action dışarıdan çağrılabilir
+  if ((await mevcutKullanici())?.rol !== "yonetici") {
+    return { mesaj: "Bu işlem için yönetici olmalısınız." };
+  }
+
   const ham = {
     baslik: String(formData.get("baslik") ?? ""),
     aciklama: String(formData.get("aciklama") ?? ""),
@@ -99,6 +97,10 @@ export async function gorevEkleAction(
 }
 
 export async function gorevSilAction(id: number) {
+  if ((await mevcutKullanici())?.rol !== "yonetici") {
+    throw new Error("Bu işlem için yönetici olmalısınız.");
+  }
+
   await gorevSil(id);
   revalidatePath("/gorevler");
   revalidatePath("/admin");

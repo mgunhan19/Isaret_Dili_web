@@ -37,17 +37,33 @@ export const ListeSorgusu = z.object({
     .optional(),
 });
 
-// Görev tamamlama: POST /api/gorevler/[id]/tamamla
-export const GorevTamamlaSemasi = z.object({
-  oyuncu: z
+// Hesap şemaları
+const Eposta = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email("Geçerli bir e-posta girin"));
+
+export const KayitSemasi = z.object({
+  ad: z
     .string()
     .trim()
-    .min(1, "Oyuncu adı boş olamaz")
-    .max(60, "Oyuncu adı en fazla 60 karakter olabilir"),
+    .min(2, "Ad en az 2 karakter olmalı")
+    .max(30, "Ad en fazla 30 karakter olabilir"),
+  eposta: Eposta,
+  parola: z
+    .string()
+    .min(8, "Parola en az 8 karakter olmalı")
+    .regex(/[a-zA-Z]/, "Parola en az bir harf içermeli")
+    .regex(/[0-9]/, "Parola en az bir rakam içermeli"),
 });
 
-// Yönetici girişi doğrulama şeması
-export const AdminGirisSemasi = z.object({
-  email: z.string().trim().email("Geçerli bir e-posta adresi girin"),
-  sifre: z.string().min(1, "Şifre boş olamaz"),
+// Kayıt sırasında e-postaya gönderilen 6 haneli kod
+export const KodSemasi = z.object({
+  kod: z.string().trim().regex(/^[0-9]{6}$/, "Kod 6 rakamdan oluşmalı"),
+});
+
+export const GirisSemasi = z.object({
+  eposta: Eposta,
+  parola: z.string().min(1, "Parola gerekli"),
 });

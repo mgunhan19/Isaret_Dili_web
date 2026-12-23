@@ -1,4 +1,4 @@
-import { Gorev, Oyuncu, Rozet } from "./tipler";
+import { Gorev, Rozet } from "./tipler";
 
 export const ROZETLER: Rozet[] = [
   {
@@ -101,94 +101,5 @@ export const BASLANGIC_GOREVLERI: Gorev[] = [
     sonTarih: "Pazar 23:59",
     emoji: "",
     tamamlandiMi: false,
-  },
-];
-
-export const ORNEK_OYUNCULAR: Oyuncu[] = [
-  {
-    id: "oyuncu-1",
-    ad: "Mehmet Günhan",
-    email: "mehmet@handlingo.dev",
-    rol: "yonetici",
-    toplamXp: 340,
-    haftalikXp: 145,
-    gunlukSeri: 4,
-    tamamlananDersler: ["kelime-merhaba", "kelime-aile", "kelime-anne"],
-    hatasizOturumSayisi: 2,
-    tamamlananGorevSayisi: 2,
-    puanGecmisi: [
-      { id: "p-1", eylem: "Merhaba dersi tamamlandı", xp: 25, tarih: "Bugün 10:15" },
-      { id: "p-2", eylem: "Hatasız oturum bonusu", xp: 10, tarih: "Bugün 10:15" },
-      { id: "p-3", eylem: "Günlük seri (streak) bonusu", xp: 10, tarih: "Bugün 10:15" },
-      { id: "p-4", eylem: "Aile dersi tamamlandı", xp: 25, tarih: "Dün 19:40" },
-    ],
-  },
-  {
-    id: "oyuncu-2",
-    ad: "Feyzi Can Cingözler",
-    email: "feyzi@handlingo.dev",
-    rol: "oyuncu",
-    toplamXp: 420,
-    haftalikXp: 190,
-    gunlukSeri: 5,
-    tamamlananDersler: [
-      "kelime-merhaba",
-      "kelime-aile",
-      "kelime-anne",
-      "kelime-baba",
-      "kelime-evet",
-    ],
-    hatasizOturumSayisi: 3,
-    tamamlananGorevSayisi: 3,
-    puanGecmisi: [
-      { id: "p-5", eylem: "Baba dersi tamamlandı", xp: 25, tarih: "Bugün 14:20" },
-      { id: "p-6", eylem: "Kelime Maratonu görevi", xp: 50, tarih: "Dün 18:10" },
-    ],
-  },
-  {
-    id: "oyuncu-3",
-    ad: "Zeynep Kaya",
-    email: "zeynep@ornek.com",
-    rol: "oyuncu",
-    toplamXp: 610,
-    haftalikXp: 230,
-    gunlukSeri: 7,
-    tamamlananDersler: [
-      "kelime-merhaba",
-      "kelime-aile",
-      "kelime-anne",
-      "kelime-baba",
-      "kelime-evet",
-      "kelime-su",
-    ],
-    hatasizOturumSayisi: 4,
-    tamamlananGorevSayisi: 4,
-    puanGecmisi: [],
-  },
-  {
-    id: "oyuncu-4",
-    ad: "Ahmet Yılmaz",
-    email: "ahmet@ornek.com",
-    rol: "oyuncu",
-    toplamXp: 215,
-    haftalikXp: 95,
-    gunlukSeri: 2,
-    tamamlananDersler: ["kelime-merhaba", "kelime-aile"],
-    hatasizOturumSayisi: 1,
-    tamamlananGorevSayisi: 1,
-    puanGecmisi: [],
-  },
-  {
-    id: "oyuncu-5",
-    ad: "Elif Demir",
-    email: "elif@ornek.com",
-    rol: "oyuncu",
-    toplamXp: 95,
-    haftalikXp: 60,
-    gunlukSeri: 1,
-    tamamlananDersler: ["kelime-merhaba"],
-    hatasizOturumSayisi: 0,
-    tamamlananGorevSayisi: 0,
-    puanGecmisi: [],
   },
 ];

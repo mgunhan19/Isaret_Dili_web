@@ -57,6 +57,20 @@ model Kullanici {
   @@map("kullanicilar")
 }
 
+// E-postası henüz doğrulanmamış kayıtlar; kod girilince kullanicilar tablosuna geçer
+model BekleyenKayit {
+  id           String   @id @default(uuid())
+  eposta       String   @unique
+  ad           String   @db.VarChar(60)
+  parolaHash   String   @map("parola_hash")
+  kodHash      String   @map("kod_hash")
+  denemeSayisi Int      @default(0) @map("deneme_sayisi")
+  sonGonderim  DateTime @map("son_gonderim") @db.Timestamptz
+  gecerlilik   DateTime @db.Timestamptz
+
+  @@map("bekleyen_kayitlar")
+}
+
 model Ders {
   id              String          @id @db.VarChar(80)
   tur             TidTur

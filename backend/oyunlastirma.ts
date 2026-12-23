@@ -1,4 +1,4 @@
-import { Oyuncu, Rozet, SeviyeBilgisi } from "./tipler";
+import { LiderlikOyuncusu, Oyuncu, Rozet, SeviyeBilgisi } from "./tipler";
 
 interface SeviyeEsigi {
   seviye: number;
@@ -73,13 +73,13 @@ export function kazanilanRozetleriGetir(oyuncu: Oyuncu, rozetler: Rozet[]): Roze
 
 export interface LiderlikSatiri {
   sira: number;
-  oyuncu: Oyuncu;
+  oyuncu: LiderlikOyuncusu;
   gosterilenXp: number;
   seviye: SeviyeBilgisi;
 }
 
 export function liderlikTablosuOlustur(
-  oyuncular: Oyuncu[],
+  oyuncular: LiderlikOyuncusu[],
   aralik: "haftalik" | "tumZamanlar"
 ): LiderlikSatiri[] {
   return [...oyuncular]

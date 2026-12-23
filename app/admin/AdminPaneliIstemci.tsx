@@ -5,10 +5,9 @@ import { Award, Check, LogOut, Trash2 } from "lucide-react";
 import { useOturum } from "@/frontend/components/OturumSaglayici";
 import { RozetKosulTipi } from "@/backend/tipler";
 import {
-  adminGirisYap,
+  adminCikisYap,
   gorevEkleAction,
   gorevSilAction,
-  type GirisFormDurumu,
   type GorevFormDurumu,
 } from "./actions";
 
@@ -21,7 +20,6 @@ interface SunucuGorevOzeti {
   aktif: boolean;
 }
 
-const baslangicGiris: GirisFormDurumu = {};
 const baslangicGorev: GorevFormDurumu = {};
 
 export default function AdminPaneliIstemci({
@@ -31,11 +29,6 @@ export default function AdminPaneliIstemci({
 }) {
   const { rozetler, yeniRozetEkle, rozetSil } = useOturum();
 
-  const [cikisYapildi, setCikisYapildi] = useState(false);
-  const [girisDurumu, girisAction, girisBekliyor] = useActionState(
-    adminGirisYap,
-    baslangicGiris
-  );
   const [gorevDurumu, gorevFormAction, gorevBekliyor] = useActionState(
     gorevEkleAction,
     baslangicGorev
@@ -46,79 +39,6 @@ export default function AdminPaneliIstemci({
   const [rozetKosulTipi, setRozetKosulTipi] =
     useState<RozetKosulTipi>("dersSayisi");
   const [rozetHedef, setRozetHedef] = useState("3");
-
-  const girisAktif = Boolean(girisDurumu.basarili) && !cikisYapildi;
-
-  if (!girisAktif) {
-    const gh = girisDurumu.hatalar;
-    const gd = girisDurumu.degerler;
-
-    return (
-      <div className="max-w-md mx-auto mt-8 p-6 bg-surface rounded-xl border border-line">
-        <h2 className="font-display text-xl font-semibold text-ink">
-          Yönetici Girişi
-        </h2>
-        <p className="mt-1 text-xs text-ink-muted">
-          Kimlik bilgileri sunucuda <code>.env.local</code> üzerinden doğrulanır.
-        </p>
-
-        <form
-          action={(fd) => {
-            setCikisYapildi(false);
-            girisAction(fd);
-          }}
-          className="mt-5 space-y-4"
-        >
-          <div>
-            <label htmlFor="admin-email" className="block text-xs font-medium text-ink mb-1">
-              E-posta
-            </label>
-            <input
-              id="admin-email"
-              name="email"
-              type="email"
-              defaultValue={gd?.email}
-              placeholder="admin@handlingo.dev"
-              className="w-full p-2.5 rounded-lg border border-line bg-canvas text-sm text-ink"
-            />
-            {gh?.email && (
-              <p className="mt-1 text-xs text-accent">{gh.email[0]}</p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="admin-sifre" className="block text-xs font-medium text-ink mb-1">
-              Şifre
-            </label>
-            <input
-              id="admin-sifre"
-              name="sifre"
-              type="password"
-              placeholder="••••••••"
-              className="w-full p-2.5 rounded-lg border border-line bg-canvas text-sm text-ink"
-            />
-            {gh?.sifre && (
-              <p className="mt-1 text-xs text-accent">{gh.sifre[0]}</p>
-            )}
-          </div>
-
-          {girisDurumu.genelHata && (
-            <p className="text-xs font-medium text-accent">
-              {girisDurumu.genelHata}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={girisBekliyor}
-            className="w-full py-2.5 rounded-lg bg-brand hover:bg-brand-hover disabled:opacity-50 text-[#FAF7F2] text-sm font-medium transition-colors"
-          >
-            {girisBekliyor ? "Kontrol ediliyor..." : "Panele Giriş Yap"}
-          </button>
-        </form>
-      </div>
-    );
-  }
 
   const h = gorevDurumu.hatalar;
   const d = gorevDurumu.degerler;
@@ -144,16 +64,15 @@ export default function AdminPaneliIstemci({
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
+      <form action={adminCikisYap} className="flex justify-end">
         <button
-          type="button"
-          onClick={() => setCikisYapildi(true)}
+          type="submit"
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-line bg-surface hover:bg-surface-muted text-xs font-medium text-ink transition-colors"
         >
           <LogOut className="w-3.5 h-3.5" strokeWidth={1.75} />
           <span>Oturumu Kapat</span>
         </button>
-      </div>
+      </form>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <section className="p-6 bg-surface rounded-xl border border-line space-y-5">
@@ -221,6 +140,10 @@ export default function AdminPaneliIstemci({
             <label className="flex items-center gap-2 text-sm text-ink">
               <input name="aktif" type="checkbox" defaultChecked /> Aktif
             </label>
+
+            {gorevDurumu.mesaj && (
+              <p className="text-xs font-medium text-accent">{gorevDurumu.mesaj}</p>
+            )}
 
             {gorevDurumu.basarili && (
               <p className="inline-flex items-center gap-1 text-xs font-medium text-brand">

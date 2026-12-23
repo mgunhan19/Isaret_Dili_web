@@ -5,8 +5,14 @@ import { useOturum } from "@/frontend/components/OturumSaglayici";
 import RozetKarti from "@/frontend/components/RozetKarti";
 import { rozetKazanildiMi, seviyeHesapla } from "@/backend/oyunlastirma";
 
-export default function ProfilIstemci() {
+interface ProfilIstemciProps {
+  tamamlananGorevler: { id: number; baslik: string; xp: number }[];
+}
+
+export default function ProfilIstemci({ tamamlananGorevler }: ProfilIstemciProps) {
   const { oyuncu, rozetler } = useOturum();
+  if (!oyuncu) return null;
+
   const seviye = seviyeHesapla(oyuncu.toplamXp);
 
   return (
@@ -86,6 +92,31 @@ export default function ProfilIstemci() {
               kazanildiMi={rozetKazanildiMi(oyuncu, rozet)}
             />
           ))}
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-xl font-semibold text-ink">
+          Tamamlanan Görevler
+        </h2>
+        <div className="bg-surface rounded-xl border border-line divide-y divide-line">
+          {tamamlananGorevler.length === 0 ? (
+            <p className="p-5 text-sm text-ink-muted">
+              Henüz tamamlanan görev bulunmuyor.
+            </p>
+          ) : (
+            tamamlananGorevler.map((gorev) => (
+              <div
+                key={gorev.id}
+                className="p-4 md:px-5 flex items-center justify-between gap-4"
+              >
+                <p className="text-sm font-medium text-ink">{gorev.baslik}</p>
+                <span className="text-sm font-semibold text-accent">
+                  +{gorev.xp} XP
+                </span>
+              </div>
+            ))
+          )}
         </div>
       </section>
 

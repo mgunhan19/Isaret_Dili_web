@@ -66,7 +66,7 @@ export default function DersListesiIstemci({ icerikler }: DersListesiIstemciProp
             <DersKarti
               key={icerik.id}
               icerik={icerik}
-              tamamlandiMi={oyuncu.tamamlananDersler.includes(icerik.id)}
+              tamamlandiMi={oyuncu?.tamamlananDersler.includes(icerik.id)}
             />
           ))}
         </div>

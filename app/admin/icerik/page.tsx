@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, Minus } from "lucide-react";
+import { yoneticiGerekli } from "@/backend/dal";
 import {
   tidOzetIstatistikGetir,
   tumTidIcerikleriniGetir,
@@ -13,7 +14,9 @@ export const metadata: Metadata = {
   description: "Harf ve kelimelerin görsel ve video içerik durumlarını takip edin.",
 };
 
-export default function AdminIcerikSayfasi() {
+export default async function AdminIcerikSayfasi() {
+  await yoneticiGerekli();
+
   const icerikler = tumTidIcerikleriniGetir();
   const ozet = tidOzetIstatistikGetir();
 

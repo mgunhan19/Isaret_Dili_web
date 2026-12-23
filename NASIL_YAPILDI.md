@@ -12,7 +12,7 @@ Bu dosya, projede **hangi parçanın nerede olduğunu**, **verilerin nereden ve 
   - `backend/oyunlastirma.ts`: `seviyeHesapla()`, `rozetKazanildiMi()`, `liderlikTablosuOlustur()` fonksiyonları (`filter`, `sort`, `map`). *(Hafta 2 Ders Notu)*
 - **`frontend/`** — Arayüz bileşenleri, Context'ler ve özel hook'lar:
   - `frontend/components/TemaSaglayici.tsx` & `TemaButonu.tsx`: `createContext` + `useEffect` ile `<html>` etiketine `dark` sınıfı ekleyip çıkaran koyu tema sistemi. *(Hafta 4 & Hafta 6 Ders Notu)*
-  - `frontend/components/OturumSaglayici.tsx`: Aktif oyuncu, XP, tamamlanan dersler, görevler ve rozet durumunu tutan Context. *(Hafta 4 Ders Notu)*
+  - `frontend/components/OturumSaglayici.tsx`: Giriş yapan oyuncunun durumunu tutan Context; başlangıç verisini `app/layout.tsx` veritabanından okuyup verir (giriş yoksa `null`). *(Hafta 4 Ders Notu)*
   - `frontend/hooks/useFetch.ts`: API uçlarından `fetch` + `yanit.ok` + `try/catch` ile veri çekmek için özel hook. *(Hafta 2 & Hafta 4 Ders Notu)*
   - `frontend/components/DersKarti.tsx`, `RozetKarti.tsx`, `GorevKarti.tsx`, `DersPratikAlani.tsx`: Props alan, `map` + `key` ve koşullu render (`&&`, `?:`) kullanan yeniden kullanılabilir bileşenler. *(Hafta 3 & Hafta 6 Ders Notu)*
 - **`app/`** — Next.js App Router sayfaları ve birbirinden bağımsız layout'lar:
@@ -60,7 +60,7 @@ Bu dosya, projede **hangi parçanın nerede olduğunu**, **verilerin nereden ve 
    - Adreslerde çoğul isim kullanılır, fiil kullanılmaz (`/api/gorevler`, `/api/gorevler/[id]`).
    - `GET /api/gorevler` (filtreli liste → `200`), `POST /api/gorevler` (oluştur → `201` + `Location` başlığı).
    - `GET /api/gorevler/[id]` (`200` / `404`), `PATCH /api/gorevler/[id]` (kısmi güncelleme → `200`), `DELETE /api/gorevler/[id]` (silme → `204` gövdesiz).
-   - CRUD dışı eylemler alt kaynak olur: `POST /api/gorevler/[id]/tamamla` (gövde `{ "oyuncu": "..." }`; görev yoksa `404`, pasifse `409`, başarılıysa `{ oyuncu, kazanilanXp }` — XP miktarına sunucu karar verir).
+   - CRUD dışı eylemler alt kaynak olur: `POST /api/gorevler/[id]/tamamla` (oyuncu oturumdan alınır; giriş yoksa `401`, görev yoksa `404`, pasifse veya zaten tamamlandıysa `409`, başarılıysa `{ oyuncu, kazanilanXp }` — XP miktarına sunucu karar verir).
 2. **Girdi Doğrulama (Zod 4):**
    - `zod` (v4) ile ortak şemalar tek dosyada (`semalar.ts`) tanımlanır; hem Route Handler hem Server Action aynı şemayı kullanır.
    - `.safeParse()` ve `z.flattenError(err).fieldErrors` kullanılır; sayılar için `z.coerce.number()`, metinlerde `.trim()`, güncelleme şemasında `.partial()` (varsayılan değer olmadan) kullanılır.
@@ -73,14 +73,42 @@ Bu dosya, projede **hangi parçanın nerede olduğunu**, **verilerin nereden ve 
    - Başarı sonrası `revalidatePath()` ve `try/catch` dışında `redirect()` çağrılır.
 5. **Sunucu Güvenliği, `.env.local` ve `proxy.ts`:**
    - Yalnızca sunucuda çalışacak veri katmanı dosyalarının başına `import "server-only";` eklenir.
-   - Gizli bilgiler `.env.local` dosyasında tutulur (`API_ANAHTARI=...`), asla `NEXT_PUBLIC_` öneki verilmez.
-   - Proje kökündeki `proxy.ts` (Next.js 16'da `middleware.ts`'nin güncel adı) `/api/:path*` yazma isteklerinde (`POST`, `PATCH`, `DELETE`) `x-api-anahtari` ön kontrolü yapar (`401`).
+   - Gizli bilgiler `.env.local` dosyasında tutulur (`OTURUM_ANAHTARI=...`), asla `NEXT_PUBLIC_` öneki verilmez.
+   - Proje kökündeki `proxy.ts` (Next.js 16'da `middleware.ts`'nin güncel adı) Hafta 11'de `x-api-anahtari` kontrolü yapıyordu; Hafta 12'de yerini oturum ve rol kontrolü aldı (bkz. bölüm 4).
    - Bellek içi geçici veri katmanında `globalThis` kullanılır; veritabanı (Prisma/PostgreSQL) bağlandığında yalnızca veri katmanı fonksiyonlarının içi güncellenir.
    - **Sürüm Notu:** `proxy.ts` ve `useActionState` için Next.js 16 + React 19 + Zod 4 uyumu dikkate alınacaktır.
 
 ---
 
-## 4. Yapılan Değişiklik Günlüğü
+## 4. Hafta 12 — Kimlik Doğrulama ve Yetkilendirme
+
+**Kaynak:** *Hafta 12 Ders Notu — Kimlik Doğrulama ve Yetkilendirme* (hazır kütüphane yok; yalnızca `jose` paketi eklendi)
+
+**Akış:** `Form → Server Action → Zod → DAL (scrypt karşılaştırma) → imzalı JWT → httpOnly çerez`. Sonraki isteklerde `proxy.ts` yalnızca çerezin imzasına bakar, asıl kararı `backend/dal.ts` rolü veritabanından okuyarak verir.
+
+| Dosya | Görevi |
+| :--- | :--- |
+| `backend/parola.ts` | `scrypt` + rastgele tuz ile hash, `timingSafeEqual` ile karşılaştırma |
+| `backend/oturum.ts` | JWT imzalama/doğrulama ve `oturum` çerezi (7 gün, `httpOnly`, `sameSite: lax`, canlıda `secure`) |
+| `backend/kullanicilar.ts` | Prisma ile kullanıcı bulma ve oluşturma; `YONETICI_EPOSTA` ile kayıt olan yönetici olur |
+| `backend/dal.ts` | `mevcutKullanici()`, `girisGerekli()`, `yoneticiGerekli()`, `kimlikDogrula()` |
+| `backend/oyuncular.ts` | Profil ve liderlik verisini veritabanından okur |
+| `backend/api.ts` → `yetkiKontrol()` | Route Handler'larda `401` (giriş yok) / `403` (yetki yok) |
+| `app/hesap/actions.ts` | `kayitOl`, `girisYap`, `cikisYap` Server Action'ları |
+| `app/api/oturum/route.ts` | Oyun/mobil istemci için JSON ile giriş, "ben kimim" ve çıkış |
+| `proxy.ts` | Girişsiz kullanıcıyı `/profil` ve `/gorevler`'den `/giris`'e, yetkisizi `/admin/...`'den `/admin`'e yönlendirir |
+
+**E-posta doğrulama (ders notunda yok, ek özellik):** `kayitOl` hesabı hemen açmaz. Bilgiler `bekleyen_kayitlar` tablosuna yazılır, `backend/eposta.ts` 6 haneli kodu gönderir, kullanıcı kodu `/kayit/dogrula` sayfasında girince hesap `kullanicilar` tablosunda oluşur (`backend/bekleyenKayitlar.ts`). Kod 10 dakika geçerlidir, 5 hatalı denemede kilitlenir, yeni kod dakikada bir istenebilir; veritabanında kodun da yalnızca hash'i durur. Kaydı başlatan tarayıcı `bekleyen_kayit` çereziyle tanınır.
+
+**Neden kontrol iki yerde?** Proxy atlanabilir ve çerezdeki rol eski olabilir. Bu yüzden her korumalı sayfa, Server Action ve yazma ucu kontrolü kendi içinde tekrar yapar.
+
+**Görev tamamlama:** `gorevTamamla()` görev kaydını, puan kaydını ve toplam XP'yi tek `$transaction` içinde yazar; `(kullanici_id, gorev_id)` bileşik anahtarı aynı görevin iki kez ödül vermesini engeller.
+
+**Henüz sunucuya taşınmayanlar:** Ders/pratik XP'si, günlük seri ve rozet yönetimi hâlâ tarayıcıdaki Context'te; sayfa yenilenince kaybolur. Görevin hedefinin gerçekten yapılıp yapılmadığı da henüz kontrol edilmiyor.
+
+---
+
+## 5. Yapılan Değişiklik Günlüğü
 
 - **Başlangıç Kurulumu:** Next.js (App Router), TypeScript, Tailwind CSS (`darkMode: "class"`) kuruldu.
 - **Klasör Ayrımı:** Proje `frontend/`, `backend/` ve `app/` olarak ayrıldı; Yönetici Paneli `/admin` altında bağımsız layout ve giriş ekranıyla ayrıldı.
@@ -110,3 +138,8 @@ Bu dosya, projede **hangi parçanın nerede olduğunu**, **verilerin nereden ve 
   - `backend/prisma.ts` (`server-only` + `globalThis` tekil Prisma istemcisi) ve `prisma/seed.ts` (TİD dersleri, 6 rozet, 4 görev, `scrypt` tuzlu parola hash'li demo yönetici/oyuncu + örnek kullanıcılar ve puan/rozet geçmişleri) yazıldı.
   - `backend/gorevDeposu.ts` bellek içi `globalThis` dizisinden gerçek Prisma (`prisma.gorev`) sorgularına geçirildi; `P2002` çakışma ve `P2025` bulunamadı hataları yönetildi.
   - `README.md` içine Mermaid ER diyagramı, kurulum komutları (`db:migrate`, `db:seed`) ve demo hesap bilgileri eklendi.
+- **Kimlik Doğrulama ve Yetkilendirme (Hafta 12):**
+  - `/kayit`, `/giris`, çıkış ve `/api/oturum` eklendi; yönetici girişi `.env.local`'daki sabit şifre yerine veritabanındaki hesap ve role bağlandı.
+  - Görev ekleme, güncelleme ve silme hem API'de hem Server Action'da yalnızca yöneticiye açıldı; `x-api-anahtari` kaldırıldı.
+  - Profil, üst menü ve liderlik tablosu örnek oyuncular yerine veritabanındaki kullanıcıları gösteriyor; `ORNEK_OYUNCULAR` silindi.
+- **E-posta Doğrulama:** Kayıt artık e-postaya giden kodla tamamlanıyor; `nodemailer` paketi, `bekleyen_kayitlar` tablosu ve `/kayit/dogrula` sayfası eklendi.

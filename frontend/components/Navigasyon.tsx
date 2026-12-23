@@ -39,14 +39,25 @@ export default function Navigasyon() {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-surface-muted text-xs font-medium text-ink">
-            <Flame className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
-            <span>{oyuncu.gunlukSeri} gün</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-surface-muted text-xs font-medium text-ink">
-            <Zap className="w-3.5 h-3.5 text-brand" strokeWidth={1.75} />
-            <span>{oyuncu.toplamXp} XP</span>
-          </span>
+          {oyuncu ? (
+            <>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-surface-muted text-xs font-medium text-ink">
+                <Flame className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
+                <span>{oyuncu.gunlukSeri} gün</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-surface-muted text-xs font-medium text-ink">
+                <Zap className="w-3.5 h-3.5 text-brand" strokeWidth={1.75} />
+                <span>{oyuncu.toplamXp} XP</span>
+              </span>
+            </>
+          ) : (
+            <Link
+              href="/giris"
+              className="px-3.5 py-1.5 rounded-lg bg-brand hover:bg-brand-hover text-[#FAF7F2] text-sm font-medium transition-colors"
+            >
+              Giriş Yap
+            </Link>
+          )}
           <TemaButonu />
         </div>
       </nav>

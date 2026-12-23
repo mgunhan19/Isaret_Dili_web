@@ -113,3 +113,60 @@ export async function gorevSil(id: number): Promise<boolean> {
     throw e;
   }
 }
+
+// Görevi kullanıcıya tamamlanmış yazar ve XP'sini verir (hepsi ya da hiçbiri).
+// Kullanıcı görevi daha önce tamamladıysa false döner.
+export async function gorevTamamla(
+  kullaniciId: number,
+  gorevId: number
+): Promise<boolean> {
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const gorev = await tx.gorev.findUniqueOrThrow({ where: { id: gorevId } });
+      const tamamlanma = {
+        mevcutIlerleme: gorev.hedefSayi,
+        tamamlandiMi: true,
+        tamamlanmaTarihi: new Date(),
+      };
+
+      // Yarım kalmış kayıt varsa tamamla, hiç kayıt yoksa oluştur
+      const { count } = await tx.kullaniciGorev.updateMany({
+        where: { kullaniciId, gorevId, tamamlandiMi: false },
+        data: tamamlanma,
+      });
+      if (count === 0) {
+        await tx.kullaniciGorev.create({
+          data: { kullaniciId, gorevId, ...tamamlanma },
+        });
+      }
+
+      await tx.puanKaydi.create({
+        data: {
+          kullaniciId,
+          eylem: `${gorev.baslik} görevi tamamlandı`,
+          xp: gorev.xp,
+        },
+      });
+      await tx.kullanici.update({
+        where: { id: kullaniciId },
+        data: { toplamXp: { increment: gorev.xp } },
+      });
+      return true;
+    });
+  } catch (e) {
+    // Bileşik anahtar (kullanıcı + görev) çakıştı: görev zaten tamamlanmış
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      return false;
+    }
+    throw e;
+  }
+}
+
+export async function tamamlananGorevleriGetir(kullaniciId: number) {
+  const kayitlar = await prisma.kullaniciGorev.findMany({
+    where: { kullaniciId, tamamlandiMi: true },
+    orderBy: { tamamlanmaTarihi: "desc" },
+    select: { gorev: { select: { id: true, baslik: true, xp: true } } },
+  });
+  return kayitlar.map((k) => k.gorev);
+}

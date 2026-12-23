@@ -3,10 +3,15 @@
 import { useState } from "react";
 import { Flame, Trophy } from "lucide-react";
 import { useOturum } from "@/frontend/components/OturumSaglayici";
+import { LiderlikOyuncusu } from "@/backend/tipler";
 import { liderlikTablosuOlustur } from "@/backend/oyunlastirma";
 
-export default function LiderlikTablosuIstemci() {
-  const { oyuncu, oyuncular } = useOturum();
+export default function LiderlikTablosuIstemci({
+  oyuncular,
+}: {
+  oyuncular: LiderlikOyuncusu[];
+}) {
+  const { oyuncu } = useOturum();
   const [aralik, setAralik] = useState<"haftalik" | "tumZamanlar">("haftalik");
 
   const satirlar = liderlikTablosuOlustur(oyuncular, aralik);
@@ -41,7 +46,7 @@ export default function LiderlikTablosuIstemci() {
       <div className="bg-surface rounded-xl border border-line overflow-hidden">
         <div className="divide-y divide-line">
           {satirlar.map((satir) => {
-            const benMiyim = satir.oyuncu.id === oyuncu.id;
+            const benMiyim = satir.oyuncu.id === oyuncu?.id;
             return (
               <div
                 key={satir.oyuncu.id}

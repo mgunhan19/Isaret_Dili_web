@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { gorevleriListele, gorevOlustur } from "@/backend/gorevDeposu";
 import { GorevOlusturSemasi, ListeSorgusu } from "@/backend/semalar";
-import { dogrulamaHatasi, govdeOku, hata } from "@/backend/api";
+import { dogrulamaHatasi, govdeOku, hata, yetkiKontrol } from "@/backend/api";
 
 // GET /api/gorevler?zorluk=zor&aktif=true
 export async function GET(request: NextRequest) {
@@ -20,9 +20,12 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST /api/gorevler
+// POST /api/gorevler — yalnızca yönetici
 export async function POST(request: Request) {
   try {
+    const yetki = await yetkiKontrol("yonetici");
+    if ("yanit" in yetki) return yetki.yanit;
+
     const govde = await govdeOku(request);
     if (govde === undefined) {
       return hata(400, "İstek gövdesi geçerli JSON olmalı");

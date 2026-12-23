@@ -8,7 +8,7 @@
 
 | Ad Soyad | Öğrenci No | GitHub | Planlanan Sorumluluk Alanları |
 | :--- | :--- | :--- | :--- |
-| **Mehmet Günhan** | `23020021049` | [@mgunhan19](https://github.com/mgunhan19) | Proje mimarisi, veritabanı şeması (Prisma/PostgreSQL), kimlik doğrulama ve rol yönetimi (Auth.js), sunucu tarafı oyunlaştırma motoru (XP, seviye, rozet, streak), ders ve pratik akışı, yönetici (Admin) paneli |
+| **Mehmet Günhan** | `23020021049` | [@mgunhan19](https://github.com/mgunhan19) | Proje mimarisi, veritabanı şeması (Prisma/PostgreSQL), kimlik doğrulama ve rol yönetimi (kendi oturum katmanımız), sunucu tarafı oyunlaştırma motoru (XP, seviye, rozet, streak), ders ve pratik akışı, yönetici (Admin) paneli |
 | **Feyzi Can Cingözler** | `23020021039` | [@feyzican](https://github.com/feyzican) | Liderlik tablosu, görevler / meydan okumalar, responsive arayüz ve dark mode |
 
 ---
@@ -76,8 +76,8 @@ Yönerge doğrultusunda **4 zorunlu** ve **2 seçmeli** oyunlaştırma ögesi se
 ## 🛠️ Teknoloji Yığını
 
 - **Framework:** Next.js 16 (App Router) & TypeScript
-- **Veritabanı & ORM:** PostgreSQL & Prisma ORM (8 ilişkili tablo, migration + `prisma/seed.ts`)
-- **Kimlik Doğrulama:** `scrypt` tuzlu parola hash + `jose` imzalı `httpOnly` JWT çerez + DAL (Hafta 12 mimarisi; `oyuncu` ve `yonetici` rolleri)
+- **Veritabanı & ORM:** PostgreSQL & Prisma ORM (8 ilişkili tablo + geçici kayıt tablosu, migration + `prisma/seed.ts`)
+- **Kimlik Doğrulama:** `scrypt` tuzlu parola hash + `jose` imzalı `httpOnly` JWT çerez + DAL. Auth.js yerine Hafta 12 ders notundaki kendi yazdığımız oturum katmanı seçildi; roller (`oyuncu`, `yonetici`) her istekte sunucuda veritabanından kontrol edilir. Kayıt, e-postaya gönderilen 6 haneli kodla tamamlanır (`nodemailer` + Gmail SMTP)
 - **Doğrulama:** Zod 4 (ortak sunucu şemaları)
 - **Arayüz:** Tailwind CSS (mobil/tablet/masaüstü responsive + Dark Mode)
 - **Dağıtım:** Vercel + Yönetilen PostgreSQL (Neon / Supabase)
@@ -86,7 +86,7 @@ Yönerge doğrultusunda **4 zorunlu** ve **2 seçmeli** oyunlaştırma ögesi se
 
 ## 🗄️ Veritabanı Mimarisi ve ER Diyagramı
 
-HandLingo veritabanı 3NF normalizasyon ilkelerine göre **8 ilişkili tablo** ile tasarlanmıştır (`prisma/schema.prisma`):
+HandLingo veritabanı 3NF normalizasyon ilkelerine göre **8 ilişkili tablo** ile tasarlanmıştır; `bekleyen_kayitlar` ise e-postası henüz doğrulanmamış kayıtları geçici olarak tutar (`prisma/schema.prisma`):
 
 ```mermaid
 erDiagram
@@ -109,6 +109,17 @@ erDiagram
         timestamptz son_aktivite_tarihi
         int hatasiz_oturum_sayisi
         timestamptz olusturma_tarihi
+    }
+
+    BEKLEYEN_KAYITLAR {
+        text id PK
+        text eposta UK
+        varchar ad
+        text parola_hash
+        text kod_hash
+        int deneme_sayisi
+        timestamptz son_gonderim
+        timestamptz gecerlilik
     }
 
     DERSLER {
@@ -184,7 +195,10 @@ erDiagram
 # 1. Bağımlılıkları yükleyin
 npm install
 
-# 2. .env.example dosyasını .env.local olarak kopyalayıp DATABASE_URL ve gizli anahtarları girin
+# 2. .env.example dosyasını .env.local olarak kopyalayıp DATABASE_URL ve OTURUM_ANAHTARI değerlerini girin
+#    (OTURUM_ANAHTARI en az 32 karakter: openssl rand -base64 32)
+#    Kodların e-postayla gitmesi için EPOSTA_KULLANICI ve EPOSTA_SIFRE (Gmail uygulama şifresi) gerekir;
+#    boşsa geliştirme modunda kod terminale yazılır
 
 # 3. Veritabanı migration'larını çalıştırın ve Prisma istemcisini üretin
 npm run db:migrate
@@ -197,6 +211,8 @@ npm run dev
 ```
 
 ### Demo Hesapları (Seed Verisi)
+
+Oyuncu girişi `/giris`, kayıt `/kayit`, yönetici girişi `/admin` adresindedir.
 
 | Rol | E-posta | Parola |
 | :--- | :--- | :--- |

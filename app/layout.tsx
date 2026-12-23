@@ -3,6 +3,8 @@ import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import "./globals.css";
 import TemaSaglayici from "@/frontend/components/TemaSaglayici";
 import OturumSaglayici from "@/frontend/components/OturumSaglayici";
+import { mevcutKullanici } from "@/backend/dal";
+import { oyuncuGetir } from "@/backend/oyuncular";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin", "latin-ext"],
@@ -22,16 +24,22 @@ export const metadata: Metadata = {
     "Türk İşaret Dili alfabesini ve temel ifadeleri aşamalı dersler, pratikler ve oyunlaştırma ögeleriyle öğrenin.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const kullanici = await mevcutKullanici();
+  const oyuncu = kullanici ? await oyuncuGetir(kullanici.id) : null;
+
   return (
     <html lang="tr" className={`${bricolage.variable} ${dmSans.variable}`}>
       <body className="min-h-screen font-sans antialiased bg-canvas text-ink transition-colors duration-200">
         <TemaSaglayici>
-          <OturumSaglayici>{children}</OturumSaglayici>
+          {/* key: giriş, çıkış veya hesap değişiminde istemci durumu sıfırlanır */}
+          <OturumSaglayici key={oyuncu?.id ?? "misafir"} baslangicOyuncu={oyuncu}>
+            {children}
+          </OturumSaglayici>
         </TemaSaglayici>
       </body>
     </html>

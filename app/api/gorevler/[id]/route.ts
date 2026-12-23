@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { gorevGetir, gorevGuncelle, gorevSil } from "@/backend/gorevDeposu";
 import { GorevGuncelleSemasi } from "@/backend/semalar";
-import { dogrulamaHatasi, govdeOku, hata, idOku } from "@/backend/api";
+import { dogrulamaHatasi, govdeOku, hata, idOku, yetkiKontrol } from "@/backend/api";
 
 type Baglam = { params: Promise<{ id: string }> };
 
@@ -15,8 +15,11 @@ export async function GET(_request: Request, { params }: Baglam) {
   return Response.json(gorev);
 }
 
-// PATCH /api/gorevler/[id] — gövde: yalnızca değişen alanlar
+// PATCH /api/gorevler/[id] — gövde: yalnızca değişen alanlar; yalnızca yönetici
 export async function PATCH(request: Request, { params }: Baglam) {
+  const yetki = await yetkiKontrol("yonetici");
+  if ("yanit" in yetki) return yetki.yanit;
+
   const id = idOku((await params).id);
   if (id === null) return hata(400, "Geçersiz id");
 
@@ -36,8 +39,11 @@ export async function PATCH(request: Request, { params }: Baglam) {
   return Response.json(gorev);
 }
 
-// DELETE /api/gorevler/[id]
+// DELETE /api/gorevler/[id] — yalnızca yönetici
 export async function DELETE(_request: Request, { params }: Baglam) {
+  const yetki = await yetkiKontrol("yonetici");
+  if ("yanit" in yetki) return yetki.yanit;
+
   const id = idOku((await params).id);
   if (id === null) return hata(400, "Geçersiz id");
 

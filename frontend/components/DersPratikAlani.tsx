@@ -17,7 +17,7 @@ export default function DersPratikAlani({
   secenekler,
   eslestirmeKayitlari,
 }: DersPratikAlaniProps) {
-  const { dersTamamla } = useOturum();
+  const { oyuncu, dersTamamla } = useOturum();
 
   // Adım 1: Medyadan doğru harf/kelimeyi seçme quizi
   // Adım 2: Görsel - metin eşleştirme
@@ -38,6 +38,22 @@ export default function DersPratikAlani({
       <div className="p-6 bg-surface rounded-xl border border-line text-sm text-ink-muted">
         Bu kayıt için görsel veya video içeriği henüz bulunmadığından pratik
         alıştırması devre dışı.
+      </div>
+    );
+  }
+
+  if (!oyuncu) {
+    return (
+      <div className="p-6 bg-surface rounded-xl border border-line flex flex-wrap items-center justify-between gap-4">
+        <p className="text-sm text-ink-muted">
+          Pratik yapıp XP kazanmak için giriş yapmalısın.
+        </p>
+        <Link
+          href="/giris"
+          className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-[#FAF7F2] text-sm font-medium transition-colors"
+        >
+          Giriş Yap
+        </Link>
       </div>
     );
   }
