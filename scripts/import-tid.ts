@@ -88,18 +88,19 @@ const TEMEL_KELIMELER: Array<{
   { slug: "turkiye", metin: "Türkiye", aranacaklar: ["türkiye"], zorluk: "orta" },
 ];
 
-function slugifyTr(metin: string): string {
-  const harita: Record<string, string> = {
-    ç: "c", Ç: "c", ğ: "g", Ğ: "g", ı: "i", I: "i",
-    İ: "i", i: "i", ö: "o", Ö: "o", ş: "s", Ş: "s",
-    ü: "u", Ü: "u",
-  };
-  return metin
-    .split("")
-    .map((ch) => harita[ch] ?? ch.toLowerCase())
-    .join("")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+// Türkçe harflerin kimlikleri: C ile Ç gibi harfler aynı kimliği paylaşmamalı
+const TURKCE_HARF_KIMLIKLERI: Record<string, string> = {
+  Ç: "c-cengelli",
+  Ğ: "g-yumusak",
+  I: "i-noktasiz",
+  İ: "i",
+  Ö: "o-noktali",
+  Ş: "s-cengelli",
+  Ü: "u-noktali",
+};
+
+function harfKimligi(harf: string): string {
+  return `harf-${TURKCE_HARF_KIMLIKLERI[harf] ?? harf.toLowerCase()}`;
 }
 
 function normalizeTr(metin: string): string {
@@ -228,7 +229,7 @@ function detaySayfasiniCozumle(html: string) {
 
 function hedefleriOlustur(): HedefGirdi[] {
   const harfler: HedefGirdi[] = TURK_HARFLERI.map((h) => ({
-    id: `harf-${slugifyTr(h)}`,
+    id: harfKimligi(h),
     tur: "harf",
     metin: h,
     aranacaklar: [normalizeTr(h)],

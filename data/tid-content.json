@@ -24,7 +24,7 @@
   {
     "id": "harf-c",
     "tur": "harf",
-    "metin": "Ç",
+    "metin": "C",
     "gorsel_url": null,
     "video_url": null,
     "aciklama": "İçerik yok",
@@ -33,7 +33,7 @@
     "durum": "icerik_yok"
   },
   {
-    "id": "harf-c",
+    "id": "harf-c-cengelli",
     "tur": "harf",
     "metin": "Ç",
     "gorsel_url": null,
@@ -79,7 +79,7 @@
   {
     "id": "harf-g",
     "tur": "harf",
-    "metin": "Ğ",
+    "metin": "G",
     "gorsel_url": null,
     "video_url": null,
     "aciklama": "İçerik yok",
@@ -88,7 +88,7 @@
     "durum": "icerik_yok"
   },
   {
-    "id": "harf-g",
+    "id": "harf-g-yumusak",
     "tur": "harf",
     "metin": "Ğ",
     "gorsel_url": null,
@@ -110,9 +110,9 @@
     "durum": "icerik_yok"
   },
   {
-    "id": "harf-i",
+    "id": "harf-i-noktasiz",
     "tur": "harf",
-    "metin": "İ",
+    "metin": "I",
     "gorsel_url": null,
     "video_url": null,
     "aciklama": "İçerik yok",
@@ -189,7 +189,7 @@
   {
     "id": "harf-o",
     "tur": "harf",
-    "metin": "Ö",
+    "metin": "O",
     "gorsel_url": null,
     "video_url": null,
     "aciklama": "İçerik yok",
@@ -198,7 +198,7 @@
     "durum": "icerik_yok"
   },
   {
-    "id": "harf-o",
+    "id": "harf-o-noktali",
     "tur": "harf",
     "metin": "Ö",
     "gorsel_url": null,
@@ -233,7 +233,7 @@
   {
     "id": "harf-s",
     "tur": "harf",
-    "metin": "Ş",
+    "metin": "S",
     "gorsel_url": null,
     "video_url": null,
     "aciklama": "İçerik yok",
@@ -242,7 +242,7 @@
     "durum": "icerik_yok"
   },
   {
-    "id": "harf-s",
+    "id": "harf-s-cengelli",
     "tur": "harf",
     "metin": "Ş",
     "gorsel_url": null,
@@ -266,7 +266,7 @@
   {
     "id": "harf-u",
     "tur": "harf",
-    "metin": "Ü",
+    "metin": "U",
     "gorsel_url": null,
     "video_url": null,
     "aciklama": "İçerik yok",
@@ -275,7 +275,7 @@
     "durum": "icerik_yok"
   },
   {
-    "id": "harf-u",
+    "id": "harf-u-noktali",
     "tur": "harf",
     "metin": "Ü",
     "gorsel_url": null,
