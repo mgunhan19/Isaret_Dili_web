@@ -42,11 +42,10 @@ Yönerge doğrultusunda **4 zorunlu** ve **2 seçmeli** oyunlaştırma ögesi se
 
 | Eylem | Kazanılan XP | Sunucu Doğrulama Kuralı |
 | :--- | :---: | :--- |
-| Yeni harf/kelime dersini tamamlama | **+25 XP** | Dersin tüm adımlarının sunucuda onaylanması (ilk tamamlama) |
-| Tamamlanmış dersi tekrar etme | **+10 XP** | Günlük tekrar limiti dâhilinde doğrulama |
-| Etkileşimli pratik / quiz oturumu tamamlama | **+15 XP** | En az %60 doğru cevap oranı ile oturumun bitirilmesi |
-| Hatasız oturum bonusu | **+10 XP** | Ders veya pratik oturumunun %100 doğrulukla bitirilmesi |
-| Günlük seri (streak) koruma bonusu | **+10 XP** | Bir önceki güne ardışık ilk günlük aktivitede (günde 1 kez) |
+| Yeni harf/kelime dersini tamamlama | **+25 XP** | Quiz ve eşleştirme cevapları sunucuda kontrol edilir; en az %60 doğruluk gerekir (ilk tamamlama) |
+| Tamamlanmış dersi tekrar etme | **+10 XP** | Aynı ders için günde 1 kez; dersin tamamlandığı gün tekrarı XP vermez |
+| Hatasız oturum bonusu | **+10 XP** | XP kazandıran bir dersin %100 doğrulukla bitirilmesi |
+| Günlük seri (streak) koruma bonusu | **+10 XP** | Bir önceki güne ardışık ilk derste (günde 1 kez, Türkiye saatine göre) |
 | Süreli görev / meydan okuma tamamlama | **+20 – +50 XP** | Yönetici tarafından tanımlanan görev hedefinin süre içinde doldurulması |
 
 ### 2. Seviye Eşikleri

@@ -1,4 +1,4 @@
-import { LiderlikOyuncusu, Oyuncu, Rozet, SeviyeBilgisi } from "./tipler";
+import { LiderlikOyuncusu, Rozet, RozetKosulTipi, SeviyeBilgisi } from "./tipler";
 
 interface SeviyeEsigi {
   seviye: number;
@@ -52,23 +52,51 @@ export function seviyeHesapla(toplamXp: number): SeviyeBilgisi {
   };
 }
 
-export function rozetKazanildiMi(oyuncu: Oyuncu, rozet: Rozet): boolean {
-  switch (rozet.kosulTipi) {
-    case "dersSayisi":
-      return oyuncu.tamamlananDersler.length >= rozet.hedefDeger;
-    case "hatasizOturum":
-      return oyuncu.hatasizOturumSayisi >= rozet.hedefDeger;
-    case "gunlukSeri":
-      return oyuncu.gunlukSeri >= rozet.hedefDeger;
-    case "gorevSayisi":
-      return oyuncu.tamamlananGorevSayisi >= rozet.hedefDeger;
-    case "toplamXp":
-      return oyuncu.toplamXp >= rozet.hedefDeger;
-  }
+// Her koşul tipi için oyuncunun güncel sayısı
+export type RozetIstatistikleri = Record<RozetKosulTipi, number>;
+
+export function rozetKazanildiMi(
+  istatistikler: RozetIstatistikleri,
+  rozet: Pick<Rozet, "kosulTipi" | "hedefDeger">
+): boolean {
+  return istatistikler[rozet.kosulTipi] >= rozet.hedefDeger;
 }
 
-export function kazanilanRozetleriGetir(oyuncu: Oyuncu, rozetler: Rozet[]): Rozet[] {
-  return rozetler.filter((rozet) => rozetKazanildiMi(oyuncu, rozet));
+// Türkiye saatine göre takvim günü: "2026-12-24"
+const gunBicimi = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Istanbul",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+// İki tarih arasındaki takvim günü farkı (23:59 ile ertesi gün 00:01 arası 1 gündür)
+export function gunFarki(once: Date, sonra: Date): number {
+  const BIR_GUN = 24 * 60 * 60 * 1000;
+  const fark =
+    Date.parse(gunBicimi.format(sonra)) - Date.parse(gunBicimi.format(once));
+  return Math.round(fark / BIR_GUN);
+}
+
+// Ders bitince yeni seri: aynı gün değişmez, ertesi gün artar, gün atlanırsa 1'den başlar
+export function yeniSeriHesapla(
+  gunlukSeri: number,
+  sonAktivite: Date | null,
+  simdi: Date
+): { gunlukSeri: number; bonusVar: boolean } {
+  const fark = sonAktivite ? gunFarki(sonAktivite, simdi) : null;
+  if (fark === 1) return { gunlukSeri: gunlukSeri + 1, bonusVar: true };
+  if (fark === 0) return { gunlukSeri: Math.max(1, gunlukSeri), bonusVar: false };
+  return { gunlukSeri: 1, bonusVar: false };
+}
+
+// Gösterilecek seri: dün veya bugün ders yapılmadıysa seri bozulmuştur
+export function guncelSeri(
+  gunlukSeri: number,
+  sonAktivite: Date | null,
+  simdi: Date
+): number {
+  return sonAktivite && gunFarki(sonAktivite, simdi) <= 1 ? gunlukSeri : 0;
 }
 
 export interface LiderlikSatiri {

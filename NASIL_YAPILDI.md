@@ -8,7 +8,7 @@ Bu dosya, projede **hangi parçanın nerede olduğunu**, **verilerin nereden ve 
 
 - **`backend/`** — Veri tipleri, başlangıç verileri ve oyunlaştırma iş mantığı (ileride Prisma/PostgreSQL ve API Route'lar buraya bağlanacak):
   - `backend/tipler.ts`: Tüm veri modellerinin TypeScript `interface` tanımları (`Ders`, `Oyuncu`, `Rozet`, `Gorev`, `PuanKaydi`, `SeviyeBilgisi`). *(Hafta 2 Ders Notu)*
-  - `backend/veriler.ts`: TİD dersleri, rozetler, görevler ve örnek oyuncular. *(Hafta 5 notundaki gibi veritabanı bağlanana kadar sabit dizi olarak tutulur.)*
+  - `backend/veriler.ts`: Oyunlaştırma kurallarının sabit değerleri (`PUAN_KURALLARI`, `GECME_YUZDESI`, `ROZET_KOSULLARI`).
   - `backend/oyunlastirma.ts`: `seviyeHesapla()`, `rozetKazanildiMi()`, `liderlikTablosuOlustur()` fonksiyonları (`filter`, `sort`, `map`). *(Hafta 2 Ders Notu)*
 - **`frontend/`** — Arayüz bileşenleri, Context'ler ve özel hook'lar:
   - `frontend/components/TemaSaglayici.tsx` & `TemaButonu.tsx`: `createContext` + `useEffect` ile `<html>` etiketine `dark` sınıfı ekleyip çıkaran koyu tema sistemi. *(Hafta 4 & Hafta 6 Ders Notu)*
@@ -104,7 +104,27 @@ Bu dosya, projede **hangi parçanın nerede olduğunu**, **verilerin nereden ve 
 
 **Görev tamamlama:** `gorevTamamla()` görev kaydını, puan kaydını ve toplam XP'yi tek `$transaction` içinde yazar; `(kullanici_id, gorev_id)` bileşik anahtarı aynı görevin iki kez ödül vermesini engeller.
 
-**Henüz sunucuya taşınmayanlar:** Ders/pratik XP'si, günlük seri ve rozet yönetimi hâlâ tarayıcıdaki Context'te; sayfa yenilenince kaybolur. Görevin hedefinin gerçekten yapılıp yapılmadığı da henüz kontrol edilmiyor.
+**Henüz eksik olan:** Görevin hedefinin gerçekten yapılıp yapılmadığı kontrol edilmiyor ve görev sayfasında "Ödülü Al" butonu yok.
+
+### Ders XP'si, günlük seri ve rozetler sunucuda (Final yönergesi, Hafta 13 kontrolü)
+
+Yönerge kuralı: *istemci yalnızca "kullanıcı şu eylemi yaptı" der, kaç puan kazanıldığına sunucu karar verir.*
+
+`DersPratikAlani.tsx → dersTamamlaAction (Server Action) → oturum kontrolü (DAL) → Zod → cevap kontrolü → dersiTamamla() → revalidatePath`
+
+| Dosya | Görevi |
+| :--- | :--- |
+| `app/(oyuncu)/dersler/actions.ts` | `dersTamamlaAction`: tarayıcıdan XP değil, verilen cevapları alır *(Hafta 7, 11, 12)* |
+| `backend/dersTamamlama.ts` | `cevaplariDegerlendir()` doğruluğu bulur; `dersiTamamla()` tamamlama, puan, seri ve rozeti tek `$transaction` içinde yazar |
+| `backend/oyunlastirma.ts` | `gunFarki()`, `yeniSeriHesapla()`, `guncelSeri()`: Türkiye saatine göre seri hesabı; `rozetKazanildiMi()` |
+| `backend/rozetDeposu.ts` | Rozet ekleme/düzenleme/silme ve `rozetleriVer()`: koşulu sağlanan rozetleri otomatik verir |
+| `app/admin/RozetFormu.tsx` | Rozet formu; ekleme ve düzenleme aynı bileşen, `useActionState` ile hata gösterir *(Hafta 11)* |
+
+**Sorulabilecekler:**
+- *Seri nasıl sıfırlanıyor?* Zamanlanmış bir iş yok. Son ders tarihine bakılır: dün veya bugün değilse seri 0 gösterilir, sonraki ders seriyi 1'den başlatır.
+- *Butona iki kez basılırsa iki kat XP gelir mi?* Hayır. Transaction'ın ilk adımı kullanıcı satırını günceller ve kilitler; ikinci istek bekler, dersin bugün yapıldığını görür ve XP yazmaz.
+- *Aynı rozet iki kez verilir mi?* Hayır, `kullanici_rozetleri` tablosunun bileşik birincil anahtarı engeller *(Hafta 9)*.
+- *Yeni eklenen rozeti eski oyuncular ne zaman alır?* Koşulu sağlıyorlarsa bir sonraki derslerinde veya görevlerinde.
 
 ---
 
@@ -143,3 +163,10 @@ Bu dosya, projede **hangi parçanın nerede olduğunu**, **verilerin nereden ve 
   - Görev ekleme, güncelleme ve silme hem API'de hem Server Action'da yalnızca yöneticiye açıldı; `x-api-anahtari` kaldırıldı.
   - Profil, üst menü ve liderlik tablosu örnek oyuncular yerine veritabanındaki kullanıcıları gösteriyor; `ORNEK_OYUNCULAR` silindi.
 - **E-posta Doğrulama:** Kayıt artık e-postaya giden kodla tamamlanıyor; `nodemailer` paketi, `bekleyen_kayitlar` tablosu ve `/kayit/dogrula` sayfası eklendi.
+- **Ders XP'si, Günlük Seri ve Rozetler (Final):**
+  - Tarayıcıdaki `OturumSaglayici` artık puan hesaplamıyor; yalnızca veritabanından gelen oyuncuyu sayfalara dağıtıyor.
+  - Pratik sonunda kazanılan XP'nin dökümü, seri, yeni seviye ve yeni rozetler gösteriliyor.
+  - Yönetici panelinde rozet ekleme, düzenleme ve silme veritabanına bağlandı.
+  - Ders kartlarındaki XP, README kuralıyla aynı yapıldı (yeni ders 25, tekrar 10).
+  - Quizde doğru cevabın hep ilk şıkta çıkması düzeltildi.
+- **Harf Kimlikleri Düzeltildi:** C/Ç, G/Ğ, I/İ, O/Ö, S/Ş ve U/Ü aynı kimliği (`harf-c` gibi) paylaştığı için birer sayfaları açılmıyordu. `data/tid-content.json` ve `scripts/import-tid.ts` içinde her harfe ayrı kimlik verildi (ör. `harf-c`, `harf-c-cengelli`). Veritabanındaki ders tablosu `npm run db:seed` ile güncellenir.

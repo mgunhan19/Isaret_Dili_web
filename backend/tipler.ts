@@ -24,11 +24,10 @@ export type RozetKosulTipi =
   | "toplamXp";
 
 export interface Rozet {
-  id: string;
+  id: number;
   ad: string;
   aciklama: string;
   kosulMetni: string;
-  emoji: string;
   kosulTipi: RozetKosulTipi;
   hedefDeger: number;
 }
@@ -71,6 +70,25 @@ export type LiderlikOyuncusu = Pick<
   Oyuncu,
   "id" | "ad" | "toplamXp" | "haftalikXp" | "gunlukSeri"
 >;
+
+// Oyuncunun pratikte verdiği cevaplar; doğru olup olmadığına sunucu bakar
+export interface PratikCevaplari {
+  quizCevabi: string;
+  eslestirmeler: { medyaId: string; metinId: string }[]; // yanlış denemeler dahil
+}
+
+export type DersSonucu =
+  | { gecti: false; dogrulukYuzdesi: number }
+  | {
+      gecti: true;
+      dogrulukYuzdesi: number;
+      hatasizMi: boolean;
+      puanlar: { eylem: string; xp: number }[];
+      kazanilanXp: number;
+      gunlukSeri: number;
+      yeniSeviye: { seviye: number; unvan: string } | null;
+      yeniRozetler: { id: number; ad: string }[];
+    };
 
 export interface SeviyeBilgisi {
   seviye: number;

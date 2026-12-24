@@ -3,14 +3,21 @@
 import { Award, Flame, Zap } from "lucide-react";
 import { useOturum } from "@/frontend/components/OturumSaglayici";
 import RozetKarti from "@/frontend/components/RozetKarti";
-import { rozetKazanildiMi, seviyeHesapla } from "@/backend/oyunlastirma";
+import { seviyeHesapla } from "@/backend/oyunlastirma";
+import type { Rozet } from "@/backend/tipler";
 
 interface ProfilIstemciProps {
   tamamlananGorevler: { id: number; baslik: string; xp: number }[];
+  rozetler: Rozet[];
+  kazanilanRozetIdleri: number[];
 }
 
-export default function ProfilIstemci({ tamamlananGorevler }: ProfilIstemciProps) {
-  const { oyuncu, rozetler } = useOturum();
+export default function ProfilIstemci({
+  tamamlananGorevler,
+  rozetler,
+  kazanilanRozetIdleri,
+}: ProfilIstemciProps) {
+  const { oyuncu } = useOturum();
   if (!oyuncu) return null;
 
   const seviye = seviyeHesapla(oyuncu.toplamXp);
@@ -89,7 +96,7 @@ export default function ProfilIstemci({ tamamlananGorevler }: ProfilIstemciProps
             <RozetKarti
               key={rozet.id}
               rozet={rozet}
-              kazanildiMi={rozetKazanildiMi(oyuncu, rozet)}
+              kazanildiMi={kazanilanRozetIdleri.includes(rozet.id)}
             />
           ))}
         </div>

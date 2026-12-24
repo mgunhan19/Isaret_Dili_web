@@ -16,8 +16,12 @@ export async function POST(_request: Request, { params }: Baglam) {
   if (!gorev.aktif) return hata(409, "Pasif görev tamamlanamaz");
 
   // XP miktarını istemci değil, sunucudaki görev kaydı belirler
-  const tamamlandi = await gorevTamamla(yetki.kullanici.id, id);
-  if (!tamamlandi) return hata(409, "Bu görevi zaten tamamladınız");
+  const yeniRozetler = await gorevTamamla(yetki.kullanici.id, id);
+  if (!yeniRozetler) return hata(409, "Bu görevi zaten tamamladınız");
 
-  return Response.json({ oyuncu: yetki.kullanici.ad, kazanilanXp: gorev.xp });
+  return Response.json({
+    oyuncu: yetki.kullanici.ad,
+    kazanilanXp: gorev.xp,
+    yeniRozetler: yeniRozetler.map((r) => r.ad),
+  });
 }

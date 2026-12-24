@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { gorevleriListele } from "@/backend/gorevDeposu";
+import { rozetleriListele } from "@/backend/rozetDeposu";
 import { mevcutKullanici } from "@/backend/dal";
 import HesapFormu from "@/frontend/components/HesapFormu";
 import { adminGirisYap } from "./actions";
@@ -33,7 +34,10 @@ export default async function AdminSayfasi() {
     );
   }
 
-  const sunucuGorevleri = await gorevleriListele();
+  const [sunucuGorevleri, rozetler] = await Promise.all([
+    gorevleriListele(),
+    rozetleriListele(),
+  ]);
 
   return (
     <div className="space-y-8">
@@ -49,7 +53,7 @@ export default async function AdminSayfasi() {
         </p>
       </div>
 
-      <AdminPaneliIstemci sunucuGorevleri={sunucuGorevleri} />
+      <AdminPaneliIstemci sunucuGorevleri={sunucuGorevleri} rozetler={rozetler} />
     </div>
   );
 }

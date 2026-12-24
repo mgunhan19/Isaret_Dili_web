@@ -1,20 +1,15 @@
 import Link from "next/link";
 import { ArrowRight, Check, Hand, Image as ImageIcon, Video } from "lucide-react";
 import { TidIcerik } from "@/backend/tipler";
+import { PUAN_KURALLARI } from "@/backend/veriler";
 
 interface DersKartiProps {
   icerik: TidIcerik;
   tamamlandiMi?: boolean;
 }
 
-const ZORLUK_XP: Record<TidIcerik["zorluk"], number> = {
-  kolay: 25,
-  orta: 35,
-  zor: 45,
-};
-
 export default function DersKarti({ icerik, tamamlandiMi = false }: DersKartiProps) {
-  const xp = ZORLUK_XP[icerik.zorluk];
+  const xp = tamamlandiMi ? PUAN_KURALLARI.dersTekrari : PUAN_KURALLARI.yeniDers;
 
   return (
     <Link

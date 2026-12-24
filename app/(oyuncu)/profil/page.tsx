@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { girisGerekli } from "@/backend/dal";
 import { tamamlananGorevleriGetir } from "@/backend/gorevDeposu";
+import {
+  kazanilanRozetIdleriniGetir,
+  rozetleriListele,
+} from "@/backend/rozetDeposu";
 import { cikisYap } from "@/app/hesap/actions";
 import ProfilIstemci from "./ProfilIstemci";
 
@@ -11,7 +15,11 @@ export const metadata: Metadata = {
 
 export default async function ProfilSayfasi() {
   const kullanici = await girisGerekli(); // proxy olsa da olmasa da kontrol burada
-  const tamamlananGorevler = await tamamlananGorevleriGetir(kullanici.id);
+  const [tamamlananGorevler, rozetler, kazanilanRozetIdleri] = await Promise.all([
+    tamamlananGorevleriGetir(kullanici.id),
+    rozetleriListele(),
+    kazanilanRozetIdleriniGetir(kullanici.id),
+  ]);
 
   return (
     <div className="space-y-8">
@@ -34,7 +42,11 @@ export default async function ProfilSayfasi() {
         </form>
       </div>
 
-      <ProfilIstemci tamamlananGorevler={tamamlananGorevler} />
+      <ProfilIstemci
+        tamamlananGorevler={tamamlananGorevler}
+        rozetler={rozetler}
+        kazanilanRozetIdleri={kazanilanRozetIdleri}
+      />
     </div>
   );
 }

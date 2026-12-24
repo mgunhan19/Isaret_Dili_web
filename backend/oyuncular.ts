@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "./prisma";
+import { guncelSeri } from "./oyunlastirma";
 import type { LiderlikOyuncusu, Oyuncu } from "./tipler";
 
 const YEDI_GUN = 7 * 24 * 60 * 60 * 1000;
@@ -21,6 +22,7 @@ export async function oyuncuGetir(id: number): Promise<Oyuncu | null> {
       rol: true,
       toplamXp: true,
       gunlukSeri: true,
+      sonAktiviteTarihi: true,
       hatasizOturumSayisi: true,
       dersTamamlamalari: { distinct: ["dersId"], select: { dersId: true } },
       puanKayitlari: { orderBy: { tarih: "desc" }, take: 20 },
@@ -41,7 +43,7 @@ export async function oyuncuGetir(id: number): Promise<Oyuncu | null> {
     rol: k.rol,
     toplamXp: k.toplamXp,
     haftalikXp: haftalik._sum.xp ?? 0,
-    gunlukSeri: k.gunlukSeri,
+    gunlukSeri: guncelSeri(k.gunlukSeri, k.sonAktiviteTarihi, new Date()),
     tamamlananDersler: k.dersTamamlamalari.map((d) => d.dersId),
     hatasizOturumSayisi: k.hatasizOturumSayisi,
     tamamlananGorevSayisi: k._count.gorevler,
@@ -58,7 +60,13 @@ export async function oyuncuGetir(id: number): Promise<Oyuncu | null> {
 export async function liderlikOyunculariniGetir(): Promise<LiderlikOyuncusu[]> {
   const [kullanicilar, haftalik] = await Promise.all([
     prisma.kullanici.findMany({
-      select: { id: true, ad: true, toplamXp: true, gunlukSeri: true },
+      select: {
+        id: true,
+        ad: true,
+        toplamXp: true,
+        gunlukSeri: true,
+        sonAktiviteTarihi: true,
+      },
     }),
     prisma.puanKaydi.groupBy({
       by: ["kullaniciId"],
@@ -73,6 +81,6 @@ export async function liderlikOyunculariniGetir(): Promise<LiderlikOyuncusu[]> {
     ad: k.ad,
     toplamXp: k.toplamXp,
     haftalikXp: haftalikXp.get(k.id) ?? 0,
-    gunlukSeri: k.gunlukSeri,
+    gunlukSeri: guncelSeri(k.gunlukSeri, k.sonAktiviteTarihi, new Date()),
   }));
 }

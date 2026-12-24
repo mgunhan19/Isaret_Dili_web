@@ -1,105 +1,39 @@
-import { Gorev, Rozet } from "./tipler";
+import type { RozetKosulTipi } from "./tipler";
 
-export const ROZETLER: Rozet[] = [
-  {
-    id: "ilk-adim",
-    ad: "İlk Adım",
-    aciklama: "İşaret dili yolculuğuna ilk adımı attın.",
-    kosulMetni: "En az 1 ders tamamlamak",
-    emoji: "",
-    kosulTipi: "dersSayisi",
-    hedefDeger: 1,
-  },
-  {
-    id: "alfabe-kasifi",
-    ad: "Alfabe Kaşifi",
-    aciklama: "Temel işaretlerde ustalaşmaya başladın.",
-    kosulMetni: "5 farklı ders tamamlamak",
-    emoji: "",
-    kosulTipi: "dersSayisi",
-    hedefDeger: 5,
-  },
-  {
-    id: "hatasiz-usta",
-    ad: "Hatasız Usta",
-    aciklama: "Kusursuz odaklanma ile dersi bitirdin.",
-    kosulMetni: "En az 1 oturumu %100 doğrulukla tamamlamak",
-    emoji: "",
-    kosulTipi: "hatasizOturum",
-    hedefDeger: 1,
-  },
-  {
-    id: "alev-bekcisi",
-    ad: "Alev Bekçisi",
-    aciklama: "Düzenli çalışma alışkanlığı kazandın.",
-    kosulMetni: "Art arda 3 gün seri (streak) yakalamak",
-    emoji: "",
-    kosulTipi: "gunlukSeri",
-    hedefDeger: 3,
-  },
-  {
-    id: "gorev-avcisi",
-    ad: "Görev Avcısı",
-    aciklama: "Meydan okumaları başarıyla tamamladın.",
-    kosulMetni: "En az 3 süreli görevi tamamlamak",
-    emoji: "",
-    kosulTipi: "gorevSayisi",
-    hedefDeger: 3,
-  },
-  {
-    id: "puan-sampiyonu",
-    ad: "Puan Şampiyonu",
-    aciklama: "Yüksek deneyime ulaşan seçkin öğrencilerden birisin.",
-    kosulMetni: "Toplam 500 XP barajına ulaşmak",
-    emoji: "",
-    kosulTipi: "toplamXp",
-    hedefDeger: 500,
-  },
-];
+// Oyunlaştırma kurallarının sabit değerleri (README'deki tablolarla aynı olmalı).
+// İstemci bunları yalnızca göstermek için okur; puanı sunucu hesaplar.
+export const PUAN_KURALLARI = {
+  yeniDers: 25,
+  dersTekrari: 10, // aynı ders için günde 1 kez
+  hatasizBonus: 10,
+  seriBonusu: 10, // art arda gelen her yeni günde 1 kez
+};
 
-export const BASLANGIC_GOREVLERI: Gorev[] = [
-  {
-    id: "gorev-1",
-    baslik: "Günün İlk Dersi",
-    aciklama: "Bugün en az 1 işaret dili dersini başarıyla tamamla.",
-    hedefSayi: 1,
-    mevcutIlerleme: 1,
-    xpOdulu: 20,
-    sonTarih: "Bugün 23:59",
-    emoji: "",
-    tamamlandiMi: false,
+// Pratik bu oranın altında kalırsa ders tamamlanmış sayılmaz
+export const GECME_YUZDESI = 60;
+
+export const ROZET_KOSULLARI: Record<
+  RozetKosulTipi,
+  { etiket: string; metin: (hedef: number) => string }
+> = {
+  dersSayisi: {
+    etiket: "Ders Sayısı",
+    metin: (n) => `${n} farklı ders tamamlamak`,
   },
-  {
-    id: "gorev-2",
-    baslik: "Sabah Rutini",
-    aciklama: "Merhaba selamlaşma dersini tamamlayarak güne başla.",
-    hedefSayi: 1,
-    mevcutIlerleme: 0,
-    xpOdulu: 30,
-    sonTarih: "Bugün 23:59",
-    emoji: "",
-    tamamlandiMi: false,
+  toplamXp: {
+    etiket: "Toplam XP",
+    metin: (n) => `Toplam ${n} XP barajına ulaşmak`,
   },
-  {
-    id: "gorev-3",
-    baslik: "Kelime Maratonu",
-    aciklama: "Hafta bitmeden 3 farklı TİD işaretini öğren.",
-    hedefSayi: 3,
-    mevcutIlerleme: 2,
-    xpOdulu: 50,
-    sonTarih: "Pazar 23:59",
-    emoji: "",
-    tamamlandiMi: false,
+  gunlukSeri: {
+    etiket: "Günlük Seri",
+    metin: (n) => `Art arda ${n} gün seri yakalamak`,
   },
-  {
-    id: "gorev-4",
-    baslik: "Hatasız Pratik",
-    aciklama: "Bir ders quizini hiç hata yapmadan %100 ile bitir.",
-    hedefSayi: 1,
-    mevcutIlerleme: 1,
-    xpOdulu: 35,
-    sonTarih: "Pazar 23:59",
-    emoji: "",
-    tamamlandiMi: false,
+  hatasizOturum: {
+    etiket: "Hatasız Oturum",
+    metin: (n) => `${n} oturumu %100 doğrulukla tamamlamak`,
   },
-];
+  gorevSayisi: {
+    etiket: "Görev Sayısı",
+    metin: (n) => `${n} görevi tamamlamak`,
+  },
+};

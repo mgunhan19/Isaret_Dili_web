@@ -5,7 +5,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { gorevOlustur, gorevSil } from "@/backend/gorevDeposu";
-import { GirisSemasi, GorevOlusturSemasi } from "@/backend/semalar";
+import { rozetGuncelle, rozetOlustur, rozetSil } from "@/backend/rozetDeposu";
+import { GirisSemasi, GorevOlusturSemasi, RozetSemasi } from "@/backend/semalar";
+import { idOku } from "@/backend/api";
 import { kimlikDogrula, mevcutKullanici } from "@/backend/dal";
 import { oturumOlustur, oturumSil } from "@/backend/oturum";
 import type { HesapDurumu } from "@/app/hesap/actions";
@@ -103,5 +105,63 @@ export async function gorevSilAction(id: number) {
 
   await gorevSil(id);
   revalidatePath("/gorevler");
+  revalidatePath("/admin");
+}
+
+// Formda id varsa rozeti günceller, yoksa yeni rozet ekler
+export async function rozetKaydetAction(
+  _onceki: GorevFormDurumu,
+  formData: FormData
+): Promise<GorevFormDurumu> {
+  if ((await mevcutKullanici())?.rol !== "yonetici") {
+    return { mesaj: "Bu işlem için yönetici olmalısınız." };
+  }
+
+  const ham = {
+    ad: String(formData.get("ad") ?? ""),
+    aciklama: String(formData.get("aciklama") ?? ""),
+    kosulTipi: String(formData.get("kosulTipi") ?? ""),
+    hedefDeger: String(formData.get("hedefDeger") ?? ""),
+  };
+
+  const sonuc = RozetSemasi.safeParse(ham);
+  if (!sonuc.success) {
+    return { hatalar: z.flattenError(sonuc.error).fieldErrors, degerler: ham };
+  }
+
+  try {
+    if (formData.has("id")) {
+      const id = idOku(String(formData.get("id")));
+      if (id === null || !(await rozetGuncelle(id, sonuc.data))) {
+        return { mesaj: "Rozet bulunamadı.", degerler: ham };
+      }
+    } else {
+      await rozetOlustur(sonuc.data);
+    }
+  } catch (e) {
+    if (
+      e instanceof Prisma.PrismaClientKnownRequestError &&
+      e.code === "P2002"
+    ) {
+      return {
+        hatalar: { ad: ["Bu adla kayıtlı bir rozet zaten var"] },
+        degerler: ham,
+      };
+    }
+    throw e;
+  }
+  revalidatePath("/profil");
+  revalidatePath("/admin");
+
+  return { basarili: true };
+}
+
+export async function rozetSilAction(id: number) {
+  if ((await mevcutKullanici())?.rol !== "yonetici") {
+    throw new Error("Bu işlem için yönetici olmalısınız.");
+  }
+
+  await rozetSil(id);
+  revalidatePath("/profil");
   revalidatePath("/admin");
 }

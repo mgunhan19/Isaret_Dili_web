@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import {
-  hazirTidIcerikleriniGetir,
-  tidIcerikGetir,
-} from "@/backend/tidIcerik";
+import { pratikSorulariniGetir, tidIcerikGetir } from "@/backend/tidIcerik";
+import { PUAN_KURALLARI } from "@/backend/veriler";
 import TidMedyaOynatici from "@/frontend/components/TidMedyaOynatici";
 import DersPratikAlani from "@/frontend/components/DersPratikAlani";
 
@@ -22,18 +20,7 @@ export default async function DersDetaySayfasi({
     notFound();
   }
 
-  // Quiz ve eşleştirme için yalnızca merkezi veri dosyasındaki hazır kayıtlar kullanılır
-  const hazirDigerleri = hazirTidIcerikleriniGetir().filter(
-    (k) => k.id !== icerik.id
-  );
-  const ayniTurDigerleri = hazirDigerleri.filter((k) => k.tur === icerik.tur);
-  const kaynakHavuz =
-    ayniTurDigerleri.length >= 3 ? ayniTurDigerleri : hazirDigerleri;
-
-  const secenekler = [icerik, ...kaynakHavuz.slice(0, 3)];
-  const eslestirmeKayitlari = [icerik, ...kaynakHavuz.slice(0, 2)].filter(
-    (k) => k.gorsel_url || k.video_url
-  );
+  const { secenekler, eslestirmeKayitlari } = pratikSorulariniGetir(icerik);
 
   return (
     <div className="max-w-3xl mx-auto space-y-8">
@@ -57,7 +44,7 @@ export default async function DersDetaySayfasi({
             </h1>
           </div>
           <span className="px-3 py-1 rounded-lg bg-accent-soft text-accent text-xs font-medium">
-            +{icerik.zorluk === "kolay" ? 25 : icerik.zorluk === "orta" ? 35 : 45} XP
+            +{PUAN_KURALLARI.yeniDers} XP
           </span>
         </div>
 

@@ -37,6 +37,41 @@ export const ListeSorgusu = z.object({
     .optional(),
 });
 
+// Rozet ekleme ve düzenleme formu
+export const RozetSemasi = z.object({
+  ad: z
+    .string()
+    .trim()
+    .min(3, "Ad en az 3 karakter olmalı")
+    .max(60, "Ad en fazla 60 karakter olabilir"),
+  aciklama: z
+    .string()
+    .trim()
+    .min(3, "Açıklama en az 3 karakter olmalı")
+    .max(200, "Açıklama en fazla 200 karakter olabilir"),
+  kosulTipi: z.enum(
+    ["dersSayisi", "hatasizOturum", "gunlukSeri", "gorevSayisi", "toplamXp"],
+    "Geçerli bir koşul seçin"
+  ),
+  hedefDeger: z.coerce
+    .number({ error: "Hedef bir sayı olmalı" })
+    .int("Hedef tam sayı olmalı")
+    .min(1, "Hedef en az 1 olmalı")
+    .max(100000, "Hedef en fazla 100000 olabilir"),
+});
+
+// Ders pratiğinde verilen cevaplar
+const DersId = z.string().min(1).max(80);
+export const DersTamamlaSemasi = z.object({
+  dersId: DersId,
+  cevaplar: z.object({
+    quizCevabi: DersId,
+    eslestirmeler: z
+      .array(z.object({ medyaId: DersId, metinId: DersId }))
+      .max(100),
+  }),
+});
+
 // Hesap şemaları
 const Eposta = z
   .string()

@@ -1,13 +1,14 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { Award, Check, LogOut, Trash2 } from "lucide-react";
-import { useOturum } from "@/frontend/components/OturumSaglayici";
-import { RozetKosulTipi } from "@/backend/tipler";
+import type { Rozet } from "@/backend/tipler";
+import RozetFormu from "./RozetFormu";
 import {
   adminCikisYap,
   gorevEkleAction,
   gorevSilAction,
+  rozetSilAction,
   type GorevFormDurumu,
 } from "./actions";
 
@@ -24,43 +25,18 @@ const baslangicGorev: GorevFormDurumu = {};
 
 export default function AdminPaneliIstemci({
   sunucuGorevleri,
+  rozetler,
 }: {
   sunucuGorevleri: SunucuGorevOzeti[];
+  rozetler: Rozet[];
 }) {
-  const { rozetler, yeniRozetEkle, rozetSil } = useOturum();
-
   const [gorevDurumu, gorevFormAction, gorevBekliyor] = useActionState(
     gorevEkleAction,
     baslangicGorev
   );
 
-  const [rozetAdi, setRozetAdi] = useState("");
-  const [rozetAciklama, setRozetAciklama] = useState("");
-  const [rozetKosulTipi, setRozetKosulTipi] =
-    useState<RozetKosulTipi>("dersSayisi");
-  const [rozetHedef, setRozetHedef] = useState("3");
-
   const h = gorevDurumu.hatalar;
   const d = gorevDurumu.degerler;
-
-  const handleRozetEkle = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!rozetAdi.trim()) return;
-
-    const hedefSayi = Number(rozetHedef) || 1;
-    yeniRozetEkle({
-      id: `rozet-${Date.now()}`,
-      ad: rozetAdi.trim(),
-      aciklama: rozetAciklama.trim() || "Özel yönetici rozeti.",
-      kosulMetni: `Hedef: ${hedefSayi} (${rozetKosulTipi})`,
-      emoji: "",
-      kosulTipi: rozetKosulTipi,
-      hedefDeger: hedefSayi,
-    });
-
-    setRozetAdi("");
-    setRozetAciklama("");
-  };
 
   return (
     <div className="space-y-6">
@@ -195,67 +171,39 @@ export default function AdminPaneliIstemci({
             Rozet Yönetimi
           </h2>
 
-          <form onSubmit={handleRozetEkle} className="space-y-3">
-            <input
-              value={rozetAdi}
-              onChange={(e) => setRozetAdi(e.target.value)}
-              placeholder="Rozet adı"
-              className="w-full p-2.5 rounded-lg border border-line bg-canvas text-sm text-ink"
-            />
-            <input
-              value={rozetAciklama}
-              onChange={(e) => setRozetAciklama(e.target.value)}
-              placeholder="Açıklama"
-              className="w-full p-2.5 rounded-lg border border-line bg-canvas text-sm text-ink"
-            />
-            <div className="flex gap-2">
-              <select
-                value={rozetKosulTipi}
-                onChange={(e) =>
-                  setRozetKosulTipi(e.target.value as RozetKosulTipi)
-                }
-                className="flex-1 p-2.5 rounded-lg border border-line bg-canvas text-sm text-ink"
-              >
-                <option value="dersSayisi">Ders Sayısı</option>
-                <option value="toplamXp">Toplam XP</option>
-                <option value="gunlukSeri">Günlük Seri</option>
-                <option value="hatasizOturum">Hatasız Oturum</option>
-                <option value="gorevSayisi">Görev Sayısı</option>
-              </select>
-              <input
-                type="number"
-                min={1}
-                value={rozetHedef}
-                onChange={(e) => setRozetHedef(e.target.value)}
-                className="w-24 p-2.5 rounded-lg border border-line bg-canvas text-sm text-ink"
-              />
-            </div>
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-[#FAF7F2] text-sm font-medium transition-colors"
-            >
-              Rozet Ekle
-            </button>
-          </form>
+          <RozetFormu />
 
           <div className="pt-4 border-t border-line space-y-2">
             {rozetler.map((rozet) => (
               <div
                 key={rozet.id}
-                className="p-3 rounded-lg bg-surface-muted border border-line flex items-center justify-between gap-2"
+                className="p-3 rounded-lg bg-surface-muted border border-line space-y-2"
               >
-                <span className="inline-flex items-center gap-2 text-sm font-medium text-ink">
-                  <Award className="w-4 h-4 text-brand" strokeWidth={1.75} />
-                  <span>{rozet.ad}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => rozetSil(rozet.id)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
-                >
-                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
-                  <span>Sil</span>
-                </button>
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="inline-flex items-center gap-2 text-sm font-medium text-ink">
+                      <Award className="w-4 h-4 text-brand" strokeWidth={1.75} />
+                      <span>{rozet.ad}</span>
+                    </p>
+                    <p className="text-xs text-ink-muted">{rozet.kosulMetni}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => rozetSilAction(rozet.id)}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <span>Sil</span>
+                  </button>
+                </div>
+                <details>
+                  <summary className="cursor-pointer text-xs font-medium text-brand">
+                    Düzenle
+                  </summary>
+                  <div className="pt-3">
+                    <RozetFormu rozet={rozet} />
+                  </div>
+                </details>
               </div>
             ))}
           </div>

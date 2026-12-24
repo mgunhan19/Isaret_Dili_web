@@ -27,6 +27,22 @@ export function hazirTidIcerikleriniGetir(): TidIcerik[] {
   );
 }
 
+// Bir dersin quiz ve eşleştirme soruları. Sayfa soruları göstermek, Server Action
+// cevapları kontrol etmek için aynı fonksiyonu çağırır.
+export function pratikSorulariniGetir(icerik: TidIcerik) {
+  const digerleri = hazirTidIcerikleriniGetir().filter((k) => k.id !== icerik.id);
+  const ayniTur = digerleri.filter((k) => k.tur === icerik.tur);
+  const havuz = ayniTur.length >= 3 ? ayniTur : digerleri;
+
+  return {
+    // Alfabetik sıra: doğru cevap her zaman ilk şıkta durmasın
+    secenekler: [icerik, ...havuz.slice(0, 3)].sort((a, b) =>
+      a.metin.localeCompare(b.metin, "tr")
+    ),
+    eslestirmeKayitlari: [icerik, ...havuz.slice(0, 2)],
+  };
+}
+
 export function tidOzetIstatistikGetir() {
   const tumu = tumTidIcerikleriniGetir();
   const harfler = tumu.filter((k) => k.tur === "harf");

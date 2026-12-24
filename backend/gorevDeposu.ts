@@ -1,6 +1,8 @@
 import "server-only";
 import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
+import { rozetleriVer } from "./rozetDeposu";
+import type { Rozet } from "./tipler";
 
 export interface SunucuGorevi {
   id: number;
@@ -114,12 +116,13 @@ export async function gorevSil(id: number): Promise<boolean> {
   }
 }
 
-// Görevi kullanıcıya tamamlanmış yazar ve XP'sini verir (hepsi ya da hiçbiri).
-// Kullanıcı görevi daha önce tamamladıysa false döner.
+// Görevi kullanıcıya tamamlanmış yazar, XP'sini ve hak ettiği rozetleri verir
+// (hepsi ya da hiçbiri). Yeni kazanılan rozetleri döndürür; kullanıcı görevi
+// daha önce tamamladıysa null döner.
 export async function gorevTamamla(
   kullaniciId: number,
   gorevId: number
-): Promise<boolean> {
+): Promise<Rozet[] | null> {
   try {
     return await prisma.$transaction(async (tx) => {
       const gorev = await tx.gorev.findUniqueOrThrow({ where: { id: gorevId } });
@@ -151,12 +154,12 @@ export async function gorevTamamla(
         where: { id: kullaniciId },
         data: { toplamXp: { increment: gorev.xp } },
       });
-      return true;
+      return rozetleriVer(tx, kullaniciId);
     });
   } catch (e) {
     // Bileşik anahtar (kullanıcı + görev) çakıştı: görev zaten tamamlanmış
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-      return false;
+      return null;
     }
     throw e;
   }

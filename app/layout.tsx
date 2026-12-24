@@ -37,7 +37,7 @@ export default async function RootLayout({
       <body className="min-h-screen font-sans antialiased bg-canvas text-ink transition-colors duration-200">
         <TemaSaglayici>
           {/* key: giriş, çıkış veya hesap değişiminde istemci durumu sıfırlanır */}
-          <OturumSaglayici key={oyuncu?.id ?? "misafir"} baslangicOyuncu={oyuncu}>
+          <OturumSaglayici key={oyuncu?.id ?? "misafir"} oyuncu={oyuncu}>
             {children}
           </OturumSaglayici>
         </TemaSaglayici>
