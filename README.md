@@ -36,13 +36,28 @@ Yönerge doğrultusunda **4 zorunlu** ve **2 seçmeli** oyunlaştırma ögesi se
 
 ---
 
+## 📚 Ders Yapısı
+
+Dersler Duolingo'daki gibi sırayla açılan bir yoldur (`backend/mufredat.ts`):
+
+- Her derste 3-5 yeni işaret vardır. Bir işaret önce videosuyla öğretilir, sonra sorulur.
+- Kelime öğretilir öğretilmez o kelimeyle ilgili sorular gelir: videodan kelimeyi seçme, kelimeyi harflerinden kurma, doğru videoyu seçme. Ders sonuna doğru doğru/yanlış sorusu ve eşleştirme vardır.
+- Ders sonunda her kelimenin öğrenilip öğrenilmediği ayrı ayrı gösterilir.
+- Sorular ve şıklar yalnızca o ana kadar öğretilmiş işaretlerden gelir.
+- Her derste önceki derslerden iki işaret tekrar sorulur.
+- Yanlış yapılan soru dersin sonunda tekrar gelir; puana ilk cevap sayılır.
+- Bir ders bitmeden sonraki açılmaz; bu kural sunucuda da kontrol edilir.
+- Bütün işaretlerin videoları `/sozluk` sayfasındadır.
+
+---
+
 ## 📊 Oyunlaştırma Kuralları
 
 ### 1. Eylem → Puan (XP) Kuralları
 
 | Eylem | Kazanılan XP | Sunucu Doğrulama Kuralı |
 | :--- | :---: | :--- |
-| Yeni harf/kelime dersini tamamlama | **+25 XP** | Quiz ve eşleştirme cevapları sunucuda kontrol edilir; en az %60 doğruluk gerekir (ilk tamamlama) |
+| Yeni dersi tamamlama | **+25 XP** | Dersteki bütün cevaplar sunucuda kontrol edilir; en az %60 doğruluk gerekir (ilk tamamlama) |
 | Tamamlanmış dersi tekrar etme | **+10 XP** | Aynı ders için günde 1 kez; dersin tamamlandığı gün tekrarı XP vermez |
 | Hatasız oturum bonusu | **+10 XP** | XP kazandıran bir dersin %100 doğrulukla bitirilmesi |
 | Günlük seri (streak) koruma bonusu | **+10 XP** | Bir önceki güne ardışık ilk derste (günde 1 kez, Türkiye saatine göre) |
@@ -64,7 +79,7 @@ Yönerge doğrultusunda **4 zorunlu** ve **2 seçmeli** oyunlaştırma ögesi se
 | Rozet Adı | Açıklama | Otomatik Kazanma Koşulu (Sunucu Kontrolü) |
 | :--- | :--- | :--- |
 | **İlk Adım** | İşaret dili yolculuğuna ilk adımı attın. | En az `1` ders tamamlamak |
-| **Alfabe Kaşifi** | Temel harflerde ustalaşmaya başladın. | `5` farklı harf/kelime dersini tamamlamak |
+| **Alfabe Kaşifi** | Temel harflerde ustalaşmaya başladın. | `5` farklı dersi tamamlamak |
 | **Hatasız Usta** | Kusursuz odaklanma ile dersi bitirdin. | En az `1` ders veya pratiği `%100` doğrulukla (hatasız) tamamlamak |
 | **Alev Bekçisi** | Düzenli çalışma alışkanlığı kazandın. | Art arda `3` gün günlük seri (`streak >= 3`) yakalamak |
 | **Görev Avcısı** | Meydan okumaları başarıyla tamamladın. | Yönetici tanımlı en az `3` süreli görevi tamamlamak |

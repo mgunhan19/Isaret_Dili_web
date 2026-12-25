@@ -11,39 +11,45 @@ export default function Navigasyon() {
 
   return (
     <header className="sticky top-0 z-20 bg-surface border-b border-line">
-      <nav className="max-w-6xl mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <nav className="max-w-6xl mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
         <Link
           href="/"
-          className="inline-flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-ink"
+          className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-ink"
         >
           <HandLingoLogo className="w-7 h-7" />
           <span>HandLingo</span>
         </Link>
 
-        <div className="flex flex-wrap items-center gap-6 text-sm font-medium text-ink-muted">
-          <Link href="/" className="hover:text-ink transition-colors">
+        <div className="order-last md:order-none w-full md:w-auto flex items-center gap-5 md:gap-6 overflow-x-auto text-base font-medium text-ink-muted">
+          <Link href="/" className="whitespace-nowrap hover:text-ink transition-colors">
             Ana Sayfa
           </Link>
-          <Link href="/dersler" className="hover:text-ink transition-colors">
+          <Link href="/dersler" className="whitespace-nowrap hover:text-ink transition-colors">
             Dersler
           </Link>
-          <Link href="/liderlik" className="hover:text-ink transition-colors">
+          <Link href="/sozluk" className="whitespace-nowrap hover:text-ink transition-colors">
+            Sözlük
+          </Link>
+          <Link href="/liderlik" className="whitespace-nowrap hover:text-ink transition-colors">
             Liderlik
           </Link>
-          <Link href="/gorevler" className="hover:text-ink transition-colors">
+          <Link href="/gorevler" className="whitespace-nowrap hover:text-ink transition-colors">
             Görevler
           </Link>
-          <Link href="/profil" className="hover:text-ink transition-colors">
+          <Link href="/profil" className="whitespace-nowrap hover:text-ink transition-colors">
             Profil
           </Link>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5">
           {oyuncu ? (
             <>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-surface-muted text-xs font-medium text-ink">
                 <Flame className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
-                <span>{oyuncu.gunlukSeri} gün</span>
+                <span>
+                  {oyuncu.gunlukSeri}
+                  <span className="hidden sm:inline"> gün</span>
+                </span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-surface-muted text-xs font-medium text-ink">
                 <Zap className="w-3.5 h-3.5 text-brand" strokeWidth={1.75} />
@@ -53,7 +59,7 @@ export default function Navigasyon() {
           ) : (
             <Link
               href="/giris"
-              className="px-3.5 py-1.5 rounded-lg bg-brand hover:bg-brand-hover text-[#FAF7F2] text-sm font-medium transition-colors"
+              className="px-3.5 py-1.5 rounded-lg bg-brand hover:bg-brand-hover text-white text-sm font-medium transition-colors"
             >
               Giriş Yap
             </Link>

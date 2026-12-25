@@ -1,4 +1,11 @@
-import { LiderlikOyuncusu, Rozet, RozetKosulTipi, SeviyeBilgisi } from "./tipler";
+import type {
+  DersAdimi,
+  LiderlikOyuncusu,
+  PratikCevaplari,
+  Rozet,
+  RozetKosulTipi,
+  SeviyeBilgisi,
+} from "./tipler";
 
 interface SeviyeEsigi {
   seviye: number;
@@ -122,4 +129,24 @@ export function liderlikTablosuOlustur(
       gosterilenXp: aralik === "haftalik" ? oyuncu.haftalikXp : oyuncu.toplamXp,
       seviye: seviyeHesapla(oyuncu.toplamXp),
     }));
+}
+
+// Derste öğretilen her kelime için kaç soru soruldu, kaçı ilk denemede doğru
+export function kelimeSonuclari(
+  adimlar: DersAdimi[],
+  secimler: PratikCevaplari["secimler"]
+) {
+  return adimlar
+    .filter((adim) => adim.tip === "ogren")
+    .map(({ kayit }) => {
+      let dogru = 0;
+      let toplam = 0;
+      adimlar.forEach((adim, sira) => {
+        if (adim.tip !== "soru" || adim.hedef.id !== kayit.id) return;
+        toplam++;
+        const secim = secimler.find((s) => s.adim === sira);
+        if (secim?.cevap === adim.dogruCevap) dogru++;
+      });
+      return { kayit, dogru, toplam };
+    });
 }

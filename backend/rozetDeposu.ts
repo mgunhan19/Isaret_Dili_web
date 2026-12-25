@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
+import { tamamlananDersleriBul } from "./mufredat";
 import { rozetKazanildiMi } from "./oyunlastirma";
 import { ROZET_KOSULLARI } from "./veriler";
 import type { Rozet } from "./tipler";
@@ -80,7 +81,9 @@ export async function rozetleriVer(
   const yeniler = adaylar.filter((rozet) =>
     rozetKazanildiMi(
       {
-        dersSayisi: kullanici.dersTamamlamalari.length,
+        dersSayisi: tamamlananDersleriBul(
+          kullanici.dersTamamlamalari.map((d) => d.dersId)
+        ).length,
         hatasizOturum: kullanici.hatasizOturumSayisi,
         gunlukSeri: kullanici.gunlukSeri,
         gorevSayisi: kullanici._count.gorevler,

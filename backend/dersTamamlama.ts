@@ -3,31 +3,38 @@ import { prisma } from "./prisma";
 import { rozetleriVer } from "./rozetDeposu";
 import { gunFarki, seviyeHesapla, yeniSeriHesapla } from "./oyunlastirma";
 import { GECME_YUZDESI, PUAN_KURALLARI } from "./veriler";
-import type { DersSonucu, PratikCevaplari, TidIcerik } from "./tipler";
+import type { Ders, DersAdimi, DersSonucu, PratikCevaplari } from "./tipler";
 
-// Cevapları doğru yanıtlarla karşılaştırır. Eksik veya soruda olmayan cevap varsa null döner.
+// Cevapları doğru yanıtlarla karşılaştırır. Eksik cevap varsa null döner.
 export function cevaplariDegerlendir(
-  dersId: string,
-  sorular: { secenekler: TidIcerik[]; eslestirmeKayitlari: TidIcerik[] },
-  cevaplar: PratikCevaplari
+  adimlar: DersAdimi[],
+  { secimler, eslestirmeler }: PratikCevaplari
 ) {
-  const { quizCevabi, eslestirmeler } = cevaplar;
-  if (!sorular.secenekler.some((s) => s.id === quizCevabi)) return null;
+  let dogruSayisi = 0;
+  let yanlisSayisi = 0;
 
-  const kayitIdleri = sorular.eslestirmeKayitlari.map((k) => k.id);
-  const gecersizVar = eslestirmeler.some(
-    (e) => !kayitIdleri.includes(e.medyaId) || !kayitIdleri.includes(e.metinId)
-  );
-  const dogruEslesenler = eslestirmeler.filter((e) => e.medyaId === e.metinId);
-  const hepsiEslesti = kayitIdleri.every((id) =>
-    dogruEslesenler.some((e) => e.medyaId === id)
-  );
-  if (gecersizVar || !hepsiEslesti) return null;
+  for (const [sira, adim] of adimlar.entries()) {
+    if (adim.tip === "soru") {
+      // Hatalı sorular ders sonunda tekrar sorulur ama puana ilk cevap sayılır
+      const secim = secimler.find((s) => s.adim === sira);
+      if (!secim) return null;
+      if (secim.cevap === adim.dogruCevap) dogruSayisi++;
+      else yanlisSayisi++;
+    }
 
-  const dogruSayisi = (quizCevabi === dersId ? 1 : 0) + kayitIdleri.length;
-  const yanlisSayisi =
-    (quizCevabi === dersId ? 0 : 1) +
-    eslestirmeler.filter((e) => e.medyaId !== e.metinId).length;
+    if (adim.tip === "eslestirme") {
+      const idler = adim.kayitlar.map((k) => k.id);
+      const gecersizVar = eslestirmeler.some(
+        (e) => !idler.includes(e.medyaId) || !idler.includes(e.metinId)
+      );
+      const hepsiEslesti = idler.every((id) =>
+        eslestirmeler.some((e) => e.medyaId === id && e.metinId === id)
+      );
+      if (gecersizVar || !hepsiEslesti) return null;
+      dogruSayisi += idler.length;
+      yanlisSayisi += eslestirmeler.filter((e) => e.medyaId !== e.metinId).length;
+    }
+  }
 
   return {
     hatasizMi: yanlisSayisi === 0,
@@ -38,7 +45,7 @@ export function cevaplariDegerlendir(
 // Dersi, XP'yi, günlük seriyi ve rozetleri tek transaction'da yazar (hepsi ya da hiçbiri)
 export async function dersiTamamla(
   kullaniciId: number,
-  ders: TidIcerik,
+  ders: Ders,
   sonuc: { hatasizMi: boolean; dogrulukYuzdesi: number }
 ): Promise<DersSonucu> {
   const { hatasizMi, dogrulukYuzdesi } = sonuc;
@@ -57,32 +64,37 @@ export async function dersiTamamla(
       select: { toplamXp: true, gunlukSeri: true, sonAktiviteTarihi: true },
     });
 
-    const sonTamamlama = await tx.dersTamamlama.findFirst({
-      where: { kullaniciId, dersId: ders.id },
+    // Dersin her işareti için ayrı kayıt tutulur; işaretlerin hepsi varsa ders bitmiştir
+    const isaretIdleri = ders.isaretler.map((k) => k.id);
+    const oncekiler = await tx.dersTamamlama.findMany({
+      where: { kullaniciId, dersId: { in: isaretIdleri } },
       orderBy: { tamamlanmaTarihi: "desc" },
-      select: { tamamlanmaTarihi: true },
+      select: { dersId: true, tamamlanmaTarihi: true },
     });
-    await tx.dersTamamlama.create({
-      data: {
+    const ogrenilmisIdler = oncekiler.map((o) => o.dersId);
+    const dahaOnceBitti = isaretIdleri.every((id) => ogrenilmisIdler.includes(id));
+
+    await tx.dersTamamlama.createMany({
+      data: isaretIdleri.map((id) => ({
         kullaniciId,
-        dersId: ders.id,
+        dersId: id,
         dogrulukYuzdesi,
         hatasizMi,
-        ilkTamamlamaMi: !sonTamamlama,
+        ilkTamamlamaMi: !ogrenilmisIdler.includes(id),
         tamamlanmaTarihi: simdi,
-      },
+      })),
     });
 
     // Kazanılan puanlar: aynı ders aynı gün içinde ikinci kez XP vermez
     const puanlar: { eylem: string; xp: number }[] = [];
-    if (!sonTamamlama) {
+    if (!dahaOnceBitti) {
       puanlar.push({
-        eylem: `${ders.metin} dersi tamamlandı`,
+        eylem: `${ders.baslik} dersi tamamlandı`,
         xp: PUAN_KURALLARI.yeniDers,
       });
-    } else if (gunFarki(sonTamamlama.tamamlanmaTarihi, simdi) > 0) {
+    } else if (gunFarki(oncekiler[0].tamamlanmaTarihi, simdi) > 0) {
       puanlar.push({
-        eylem: `${ders.metin} dersi tekrar edildi`,
+        eylem: `${ders.baslik} dersi tekrar edildi`,
         xp: PUAN_KURALLARI.dersTekrari,
       });
     }

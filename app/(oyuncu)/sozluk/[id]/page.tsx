@@ -1,0 +1,42 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { tidIcerikGetir } from "@/backend/tidIcerik";
+import TidMedyaOynatici from "@/frontend/components/TidMedyaOynatici";
+
+export const dynamic = "force-dynamic";
+
+export default async function IsaretSayfasi({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const icerik = tidIcerikGetir(id);
+  if (!icerik) notFound();
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-8">
+      <Link
+        href="/sozluk"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink transition-colors"
+      >
+        <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
+        <span>Sözlüğe Dön</span>
+      </Link>
+
+      <div className="p-6 md:p-8 bg-surface rounded-xl border border-line space-y-6">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-widest text-ink-muted">
+            {icerik.tur === "harf" ? "TİD Alfabesi · Harf" : "TİD Sözlüğü · Kelime"}
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-semibold text-ink">
+            {icerik.metin}
+          </h1>
+        </div>
+
+        <TidMedyaOynatici icerik={icerik} />
+      </div>
+    </div>
+  );
+}

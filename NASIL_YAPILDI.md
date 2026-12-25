@@ -170,3 +170,22 @@ Yönerge kuralı: *istemci yalnızca "kullanıcı şu eylemi yaptı" der, kaç p
   - Ders kartlarındaki XP, README kuralıyla aynı yapıldı (yeni ders 25, tekrar 10).
   - Quizde doğru cevabın hep ilk şıkta çıkması düzeltildi.
 - **Harf Kimlikleri Düzeltildi:** C/Ç, G/Ğ, I/İ, O/Ö, S/Ş ve U/Ü aynı kimliği (`harf-c` gibi) paylaştığı için birer sayfaları açılmıyordu. `data/tid-content.json` ve `scripts/import-tid.ts` içinde her harfe ayrı kimlik verildi (ör. `harf-c`, `harf-c-cengelli`). Veritabanındaki ders tablosu `npm run db:seed` ile güncellenir.
+- **Eşleştirmede Aynı Görsel Sorunu Düzeltildi:** El şekli görseli birçok kelimede aynı olduğu için (ör. Merhaba ve Kitap) eşleştirmede görsel yerine işaret videosu gösteriliyor; her kelimenin videosu farklıdır.
+- **Dersler Duolingo Düzenine Göre Kuruldu:**
+  - Eskiden her kelime ayrı bir dersti ve sorularda hiç öğretilmemiş kelimeler çıkıyordu. Artık her derste 4 yeni işaret var ve yalnızca öğretilmiş işaretler soruluyor.
+  - `backend/mufredat.ts` ders sırasını tutar ve adımları üretir: öğret, sor, önceki derslerden tekrar, eşleştirme. Yanlış yapılan soru ders sonunda tekrar gelir.
+  - Dersler sırayla açılır. Kilit hem ders sayfasında hem `dersTamamlaAction` içinde kontrol edilir.
+  - Veritabanı tabloları değişmedi: ders bitince içindeki her işaret için `ders_tamamlamalari` tablosuna bir kayıt yazılır; bir dersin bütün işaretleri varsa ders bitmiş sayılır.
+  - Eski kelime sayfaları `/sozluk` altına taşındı.
+- **İşaret Videoları Kendi Karakterimizle Yapıldı:**
+  - TİD sözlüğünden indirilen 32 kelime videosu kaldırıldı. Yerlerine Blender'da modellediğimiz su samuru karakterinin videoları kondu. Dosya adları aynı kaldığı için (`public/media/kelime-….mp4`) sayfaların kodu değişmedi.
+  - Hareketler sözlükteki videolara bakılarak tek tek elle ayarlandı; yapay zekâ ile görsel veya video üretilmedi.
+  - El şekli çizimlerinin yerine de aynı videolardan alınan kareler kondu (`public/media/kelime-….png`).
+  - `npm run import:tid` komutu ve `scripts/import-tid.ts` içindeki indirme kodu kaldırıldı. `data/tid-content.json` içindeki `kaynak_url`, hareketin hangi sözlük kaydına göre yapıldığını gösterir.
+  - Merhaba açıklamasındaki el konumu videoya göre düzeltildi.
+- **Daha Çok Tekrar ve Karakterli Arayüz:**
+  - Her kelime öğretildikten hemen sonra o kelimeyle ilgili sorular soruluyor (`backend/mufredat.ts`). Yeni soru türleri: kelimeyi harflerden kurma (`HarfDizme.tsx`) ve "Bu işaret ... demek mi?".
+  - Öğretme adımı iki aşamalı oldu (`OgrenmeKarti.tsx`): önce izle, sonra yavaş videoyla birlikte yap.
+  - Dersin üstündeki şerit (`KelimeIlerlemesi.tsx`) ve sonuç ekranı her kelimede kaç doğru yapıldığını gösteriyor. İkisi de `kelimeSonuclari` fonksiyonunu kullanıyor.
+  - Su samurunun arka plansız pozları Blender'da çekilip `public/karakter` içine kondu; `Maskot.tsx` bunları gösteriyor.
+  - Renkler karakterin kapüşonlusuna göre yeşil, sarı ve turuncu oldu (`app/globals.css`). Basınca aşağı inen düğmeler `Dugme.tsx` içinde.

@@ -3,34 +3,42 @@
 @tailwind utilities;
 
 :root {
-  /* 1. Ana Renk (Derin Çam Yeşili) */
-  --brand: #134e4a;
-  --brand-hover: #0f3f3c;
-  --brand-soft: #e6f0ee;
+  /* 1. Ana Renk (karakterin kapüşonlusunun yeşili) */
+  --brand: #1b7f5b;
+  --brand-hover: #166a4c;
+  --brand-dark: #115239;
+  --brand-soft: #dcf3e7;
 
-  /* 2. Vurgu Rengi (Sıcak Terracotta) */
-  --accent: #e86a33;
-  --accent-hover: #d15824;
-  --accent-soft: #fbece4;
+  /* 2. Vurgu Renkleri (turuncu ve kapüşonlunun ipindeki sarı) */
+  --accent: #cf4f17;
+  --accent-hover: #b84412;
+  --accent-dark: #8f340c;
+  --accent-soft: #ffe9dd;
+  --sun: #ffc83d;
+  --sun-soft: #fff3cf;
 
-  /* 3. Nötr Palet (Kırık Beyaz / Krem & Koyu Kömür-Yeşil) */
-  --bg: #faf7f2;
+  /* 3. Nötr Palet (videoların nane yeşili arka planına uyumlu) */
+  --bg: #eff9f3;
   --surface: #ffffff;
-  --surface-muted: #f2eee6;
-  --border: #e4dfd4;
-  --ink: #16221e;
-  --ink-muted: #586963;
+  --surface-muted: #e4f2ea;
+  --border: #cfe5d9;
+  --ink: #17302a;
+  --ink-muted: #4d665d;
   --dot-color: rgba(19, 78, 74, 0.06);
 }
 
 .dark {
-  --brand: #2b7a70;
-  --brand-hover: #358f83;
+  --brand: #2b9168;
+  --brand-hover: #34a377;
+  --brand-dark: #1a6446;
   --brand-soft: #17342e;
 
-  --accent: #f07d47;
-  --accent-hover: #e06b35;
-  --accent-soft: #312119;
+  --accent: #e06b35;
+  --accent-hover: #ee7b46;
+  --accent-dark: #9c4219;
+  --accent-soft: #3a2519;
+  --sun: #f3bb2f;
+  --sun-soft: #3a3113;
 
   --bg: #0f1f1a;
   --surface: #152a24;

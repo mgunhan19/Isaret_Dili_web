@@ -16,12 +16,12 @@ export default function TemaButonu() {
       {tema === "acik" ? (
         <>
           <Moon className="w-3.5 h-3.5" strokeWidth={1.75} />
-          <span>Koyu</span>
+          <span className="hidden sm:inline">Koyu</span>
         </>
       ) : (
         <>
           <Sun className="w-3.5 h-3.5" strokeWidth={1.75} />
-          <span>Açık</span>
+          <span className="hidden sm:inline">Açık</span>
         </>
       )}
     </button>

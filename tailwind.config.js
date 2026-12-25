@@ -15,12 +15,18 @@ module.exports = {
         brand: {
           DEFAULT: "var(--brand)",
           hover: "var(--brand-hover)",
+          dark: "var(--brand-dark)",
           soft: "var(--brand-soft)",
         },
         accent: {
           DEFAULT: "var(--accent)",
           hover: "var(--accent-hover)",
+          dark: "var(--accent-dark)",
           soft: "var(--accent-soft)",
+        },
+        sun: {
+          DEFAULT: "var(--sun)",
+          soft: "var(--sun-soft)",
         },
         canvas: "var(--bg)",
         surface: {

@@ -16,6 +16,29 @@ export interface TidIcerik {
   durum: TidDurum;
 }
 
+// Ders yolundaki bir ders: birkaç yeni işaretten oluşur
+export interface Ders {
+  id: string;
+  baslik: string;
+  isaretler: TidIcerik[];
+}
+
+export type DersAdimi =
+  | { tip: "ogren"; kayit: TidIcerik }
+  | DersSorusu
+  | { tip: "eslestirme"; kayitlar: TidIcerik[] };
+
+export type DersSorusu = {
+  tip: "soru";
+  hedef: TidIcerik; // sorunun ölçtüğü işaret
+  dogruCevap: string;
+  tekrarMi: boolean; // önceki derslerden gelen soru
+} & (
+  | { tur: "videodanKelime" | "kelimedenVideo"; secenekler: TidIcerik[] }
+  | { tur: "harfDiz"; harfler: string[] }
+  | { tur: "dogruMu"; sorulanKelime: string }
+);
+
 export type RozetKosulTipi =
   | "dersSayisi"
   | "hatasizOturum"
@@ -59,7 +82,8 @@ export interface Oyuncu {
   toplamXp: number;
   haftalikXp: number;
   gunlukSeri: number;
-  tamamlananDersler: string[];
+  ogrenilenIsaretler: string[]; // işaret (harf/kelime) id'leri
+  tamamlananDersler: string[]; // bütün işaretleri öğrenilen dersler
   hatasizOturumSayisi: number;
   tamamlananGorevSayisi: number;
   puanGecmisi: PuanKaydi[];
@@ -73,7 +97,7 @@ export type LiderlikOyuncusu = Pick<
 
 // Oyuncunun pratikte verdiği cevaplar; doğru olup olmadığına sunucu bakar
 export interface PratikCevaplari {
-  quizCevabi: string;
+  secimler: { adim: number; cevap: string }[]; // her sorunun ilk cevabı
   eslestirmeler: { medyaId: string; metinId: string }[]; // yanlış denemeler dahil
 }
 

@@ -136,7 +136,7 @@ export default async function AdminIcerikSayfasi() {
                 </td>
                 <td className="py-3 px-4 text-right">
                   <Link
-                    href={`/dersler/${k.id}`}
+                    href={`/sozluk/${k.id}`}
                     className="text-xs font-medium text-brand hover:underline"
                   >
                     Sayfayı Aç

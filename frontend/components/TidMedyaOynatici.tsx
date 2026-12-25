@@ -149,7 +149,7 @@ export default function TidMedyaOynatici({ icerik }: TidMedyaOynaticiProps) {
             <ImageOff className="w-6 h-6" strokeWidth={1.75} />
             <p className="text-sm font-medium text-ink">İçerik yok</p>
             <p className="text-xs">
-              Bu kayıt için TİD sözlüğünde görsel veya video bulunamadı.
+              Bu işaretin videosu henüz hazırlanmadı.
             </p>
           </div>
         )}

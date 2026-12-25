@@ -65,7 +65,9 @@ const DersId = z.string().min(1).max(80);
 export const DersTamamlaSemasi = z.object({
   dersId: DersId,
   cevaplar: z.object({
-    quizCevabi: DersId,
+    secimler: z
+      .array(z.object({ adim: z.number().int().min(0), cevap: z.string().min(1).max(80) }))
+      .max(50),
     eslestirmeler: z
       .array(z.object({ medyaId: DersId, metinId: DersId }))
       .max(100),

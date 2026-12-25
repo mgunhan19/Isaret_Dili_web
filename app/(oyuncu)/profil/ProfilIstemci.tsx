@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, Flame, Zap } from "lucide-react";
+import { Award, Flame, Hand, Zap } from "lucide-react";
 import { useOturum } from "@/frontend/components/OturumSaglayici";
 import RozetKarti from "@/frontend/components/RozetKarti";
 import { seviyeHesapla } from "@/backend/oyunlastirma";
@@ -37,7 +37,7 @@ export default function ProfilIstemci({
           </span>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-4 rounded-lg bg-surface-muted border border-line">
             <div className="flex items-center gap-1.5 text-xs text-ink-muted">
               <Zap className="w-3.5 h-3.5 text-brand" strokeWidth={1.75} />
@@ -55,6 +55,16 @@ export default function ProfilIstemci({
             </div>
             <p className="mt-1.5 font-display text-2xl font-semibold text-ink">
               {oyuncu.tamamlananDersler.length}
+            </p>
+          </div>
+
+          <div className="p-4 rounded-lg bg-surface-muted border border-line">
+            <div className="flex items-center gap-1.5 text-xs text-ink-muted">
+              <Hand className="w-3.5 h-3.5 text-brand" strokeWidth={1.75} />
+              <span>Öğrenilen İşaret</span>
+            </div>
+            <p className="mt-1.5 font-display text-2xl font-semibold text-ink">
+              {oyuncu.ogrenilenIsaretler.length}
             </p>
           </div>
 

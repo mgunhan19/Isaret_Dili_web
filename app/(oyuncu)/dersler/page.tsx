@@ -1,32 +1,42 @@
 import type { Metadata } from "next";
-import { tumTidIcerikleriniGetir } from "@/backend/tidIcerik";
-import DersListesiIstemci from "./DersListesiIstemci";
+import { mevcutKullanici } from "@/backend/dal";
+import { dersleriGetir } from "@/backend/mufredat";
+import { oyuncuGetir } from "@/backend/oyuncular";
+import DersYolu from "@/frontend/components/DersYolu";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Dersler — HandLingo",
-  description: "Türk İşaret Dili harfleri ve temel kelimelerini video ve görsellerle öğrenin.",
+  description: "Türk İşaret Dili kelimelerini sırayla açılan kısa derslerle öğrenin.",
 };
 
-export default function DerslerSayfasi() {
-  const icerikler = tumTidIcerikleriniGetir();
+export default async function DerslerSayfasi() {
+  const dersler = dersleriGetir();
+  const kullanici = await mevcutKullanici();
+  const oyuncu = kullanici ? await oyuncuGetir(kullanici.id) : null;
+  const biten = oyuncu?.tamamlananDersler.length ?? 0;
 
   return (
-    <div className="space-y-8">
-      <div className="border-b border-line pb-5">
-        <p className="text-xs font-medium uppercase tracking-widest text-ink-muted">
-          Müfredat
-        </p>
-        <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-ink">
-          İşaret Dili Dersleri
+    <div className="max-w-2xl mx-auto space-y-10">
+      <div className="space-y-4">
+        <h1 className="font-display text-4xl font-bold tracking-tight text-ink">
+          Ders yolun
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-ink-muted">
-          TİD sözlüğünden aktarılan video ve el şekli görselleriyle harf ve kelimeleri öğren.
-        </p>
+        <div className="flex items-center gap-4">
+          <div className="flex-1 h-4 rounded-full bg-surface-muted overflow-hidden">
+            <div
+              className="h-full rounded-full bg-sun"
+              style={{ width: `${(biten / dersler.length) * 100}%` }}
+            />
+          </div>
+          <p className="text-base font-semibold text-ink">
+            {biten} / {dersler.length} ders
+          </p>
+        </div>
       </div>
 
-      <DersListesiIstemci icerikler={icerikler} />
+      <DersYolu dersler={dersler} bitisMesaji />
     </div>
   );
 }

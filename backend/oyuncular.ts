@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "./prisma";
+import { tamamlananDersleriBul } from "./mufredat";
 import { guncelSeri } from "./oyunlastirma";
 import type { LiderlikOyuncusu, Oyuncu } from "./tipler";
 
@@ -36,6 +37,8 @@ export async function oyuncuGetir(id: number): Promise<Oyuncu | null> {
     _sum: { xp: true },
   });
 
+  const ogrenilenIsaretler = k.dersTamamlamalari.map((d) => d.dersId);
+
   return {
     id: String(k.id),
     ad: k.ad,
@@ -44,7 +47,8 @@ export async function oyuncuGetir(id: number): Promise<Oyuncu | null> {
     toplamXp: k.toplamXp,
     haftalikXp: haftalik._sum.xp ?? 0,
     gunlukSeri: guncelSeri(k.gunlukSeri, k.sonAktiviteTarihi, new Date()),
-    tamamlananDersler: k.dersTamamlamalari.map((d) => d.dersId),
+    ogrenilenIsaretler,
+    tamamlananDersler: tamamlananDersleriBul(ogrenilenIsaretler),
     hatasizOturumSayisi: k.hatasizOturumSayisi,
     tamamlananGorevSayisi: k._count.gorevler,
     puanGecmisi: k.puanKayitlari.map((p) => ({

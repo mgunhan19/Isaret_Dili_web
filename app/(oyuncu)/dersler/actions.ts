@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { mevcutKullanici } from "@/backend/dal";
 import { cevaplariDegerlendir, dersiTamamla } from "@/backend/dersTamamlama";
+import { dersAcikMi, dersAdimlariniGetir, dersleriGetir } from "@/backend/mufredat";
+import { oyuncuGetir } from "@/backend/oyuncular";
 import { DersTamamlaSemasi } from "@/backend/semalar";
-import { pratikSorulariniGetir, tidIcerikGetir } from "@/backend/tidIcerik";
 import type { DersSonucu, PratikCevaplari } from "@/backend/tipler";
 
 // İstemci yalnızca verdiği cevapları gönderir; doğruluğa ve XP'ye sunucu karar verir
@@ -18,14 +19,17 @@ export async function dersTamamlaAction(
   const girdi = DersTamamlaSemasi.safeParse({ dersId, cevaplar });
   if (!girdi.success) return { hata: "Geçersiz cevap gönderildi." };
 
-  const ders = tidIcerikGetir(girdi.data.dersId);
-  if (!ders || (!ders.video_url && !ders.gorsel_url)) {
-    return { hata: "Bu dersin pratiği bulunamadı." };
+  const ders = dersleriGetir().find((d) => d.id === girdi.data.dersId);
+  if (!ders) return { hata: "Bu ders bulunamadı." };
+
+  // Kilidi arayüz gösterir ama asıl kontrol burada yapılır
+  const oyuncu = await oyuncuGetir(kullanici.id);
+  if (!dersAcikMi(ders.id, oyuncu?.tamamlananDersler ?? [])) {
+    return { hata: "Önce bir önceki dersi bitirmelisin." };
   }
 
   const degerlendirme = cevaplariDegerlendir(
-    ders.id,
-    pratikSorulariniGetir(ders),
+    dersAdimlariniGetir(ders),
     girdi.data.cevaplar
   );
   if (!degerlendirme) return { hata: "Pratik eksik veya geçersiz cevap içeriyor." };
