@@ -25,21 +25,26 @@ Bu dosya, projede **hangi parçanın nerede olduğunu**, **verilerin nereden ve 
 
 ## 2. Harf/Kelime Verileri ve Görseller Nereden Geliyor? Kodda Nasıl Çekiliyor?
 
-### Neden `tidsozluk.aile.gov.tr` sitesinden otomatik veri çekmedik?
-- **T.C. Aile ve Sosyal Hizmetler Bakanlığı Güncel Türk İşaret Dili Sözlüğü (`https://tidsozluk.aile.gov.tr/`)** herkese açık bir REST API sunmamaktadır.
-- Resmi siteden izinsiz veri kazıma (scraping) veya video bağlantısı çekme (hotlinking) hem telif/kullanım koşullarına aykırıdır hem de CORS/URL değişikliği sebebiyle canlıda bozulur.
+### Videolar nereden geldi?
+1. **Önce TİD sözlüğünden indirdik:** İlk videoları ve el şekli görsellerini `https://tidsozluk.aile.gov.tr` sitesinden `scripts/import-tid.ts` adlı bir betikle indirdik. Bu betiği sonradan kaldırdık.
+2. **Sonra kendi videolarımızı koyduk:** İndirdiğimiz videoların yerine Blender'da yaptığımız su samuru karakterinin videolarını koyduk. Karakterin hareketlerini TİD videolarına bakarak yaptık.
+3. **Sözlük adresi nerede duruyor?** Hareketin hangi sözlük kaydına göre yapıldığı `data/tid-content.json` içindeki `kaynak_url` alanında yazar. Bu adres sitede bağlantı olarak gösterilmez.
 
-### Bunun yerine ne yaptık?
-1. **Veri Kaynağı (`backend/veriler.ts`):**
-   - Her ders nesnesi `DERSLER` dizisinde tanımlıdır.
-   - Her derste gerçek Türk İşaret Dili (TİD) kuralına göre `elSayisi: "tek" | "cift"` (tek el / iki el), adım adım yapılış (`adimlar`), ipucu (`ipucu`), geçici emoji (`emoji`) ve resmi doğrulama bağlantısı (`kaynakUrl: "https://tidsozluk.aile.gov.tr/"`) bulunur.
+### Veriler hangi dosyada?
+1. **Veri Kaynağı:**
+   - **Dersler (`backend/mufredat.ts`):** Derslerin sırası, başlığı ve hangi derste hangi işaretlerin olduğu `DERS_PLANI` dizisinde yazar.
+   - **Harf ve kelimeler (`data/tid-content.json`):** Her kayıtta işaretin adı (`metin`), açıklaması (`aciklama`), video yolu (`video_url`) ve görsel yolu (`gorsel_url`) bulunur. Bu dosyayı `backend/tidIcerik.ts` okur.
+   - **Videolar ve görseller (`public/media/`):** Örneğin `kelime-merhaba.mp4` ve `kelime-merhaba.png`. Şu an 32 kelimenin videosu var; harflerin ve 3 kelimenin (Günaydın, Hoş Geldin, Türkiye) videosu henüz yok.
 2. **Kodda Nasıl Okunuyor?**
-   - **Ders listesi (`app/(oyuncu)/dersler/page.tsx`):** `backend/mufredat.ts` içindeki `dersleriGetir()` ile dersleri sunucuda okuyup `DersYolu` bileşenine `props` olarak geçirir.
-   - **Ders detayı (`app/(oyuncu)/dersler/[id]/page.tsx`):** Dinamik rota parametresi `params.id` ile `DERSLER.find((d) => d.id === params.id)` çağrılır; bulunamazsa `notFound()` çalışır.
-   - Sayfada **"Resmi TİD Sözlüğünde Doğrula ↗"** bağlantısı `ders.kaynakUrl` üzerinden yeni sekmede açılır.
-3. **Kendi Gerçek Görsel/Videonu Nasıl Eklersin?**
-   - Görselleri `public/medya/tid/` klasörüne (`a.png`, `b.png` vb.) ekle.
-   - `backend/veriler.ts` içinde ilgili derse `gorselUrl: "/medya/tid/a.png"` satırını ekle.
+   - **Hangi dersler görünür?** `backend/mufredat.ts` içindeki `dersleriGetir()`, yalnızca bütün işaretlerinin videosu olan dersleri verir. Bu yüzden planda 15 ders var ama şu an 8 ders görünüyor.
+   - **Ders listesi (`app/(oyuncu)/dersler/page.tsx`):** `dersleriGetir()` ile dersleri sunucuda okuyup `DersYolu` bileşenine `props` olarak geçirir.
+   - **Ders detayı (`app/(oyuncu)/dersler/[id]/page.tsx`):** Adresteki `id` değerini `await params` ile alır ve dersi `dersleriGetir().find((d) => d.id === id)` ile bulur. Ders yoksa `notFound()` çalışır, eski kelime adresleri ise `/sozluk` sayfasına yönlendirilir. Ders kilitliyse oyuncu `/dersler` sayfasına döner.
+   - **Dersin adımları:** `dersAdimlariniGetir()` öğretme, soru ve eşleştirme adımlarını hazırlar, `DersPratikAlani` bileşeni bunları sırayla gösterir.
+   - **Sözlük (`app/(oyuncu)/sozluk/[id]/page.tsx`):** Tek bir işaretin videosunu `TidMedyaOynatici` bileşeni oynatır.
+3. **Yeni Video Nasıl Eklenir?**
+   - Videoyu ve görselini `public/media/` klasörüne koy (ör. `harf-a.mp4`, `harf-a.png`).
+   - `data/tid-content.json` içinde o işaretin `video_url` ve `gorsel_url` alanlarına yolunu yaz (ör. `/media/harf-a.mp4`), `durum` alanını `tam` yap.
+   - Dersteki bütün işaretlerin videosu tamamlanınca ders kendiliğinden görünür.
 
 ---
 
