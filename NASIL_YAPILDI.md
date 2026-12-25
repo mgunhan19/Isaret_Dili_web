@@ -14,7 +14,7 @@ Bu dosya, projede **hangi parçanın nerede olduğunu**, **verilerin nereden ve 
   - `frontend/components/TemaSaglayici.tsx` & `TemaButonu.tsx`: `createContext` + `useEffect` ile `<html>` etiketine `dark` sınıfı ekleyip çıkaran koyu tema sistemi. *(Hafta 4 & Hafta 6 Ders Notu)*
   - `frontend/components/OturumSaglayici.tsx`: Giriş yapan oyuncunun durumunu tutan Context; başlangıç verisini `app/layout.tsx` veritabanından okuyup verir (giriş yoksa `null`). *(Hafta 4 Ders Notu)*
   - `frontend/hooks/useFetch.ts`: API uçlarından `fetch` + `yanit.ok` + `try/catch` ile veri çekmek için özel hook. *(Hafta 2 & Hafta 4 Ders Notu)*
-  - `frontend/components/DersKarti.tsx`, `RozetKarti.tsx`, `GorevKarti.tsx`, `DersPratikAlani.tsx`: Props alan, `map` + `key` ve koşullu render (`&&`, `?:`) kullanan yeniden kullanılabilir bileşenler. *(Hafta 3 & Hafta 6 Ders Notu)*
+  - `frontend/components/DersYolu.tsx`, `RozetKarti.tsx`, `GorevKarti.tsx`, `DersPratikAlani.tsx`: Props alan, `map` + `key` ve koşullu render (`&&`, `?:`) kullanan yeniden kullanılabilir bileşenler. *(Hafta 3 & Hafta 6 Ders Notu)*
 - **`app/`** — Next.js App Router sayfaları ve birbirinden bağımsız layout'lar:
   - `app/layout.tsx`: Kök HTML çerçevesi (yalnızca `TemaSaglayici` ve `OturumSaglayici` sarar).
   - `app/(oyuncu)/layout.tsx`: Oyuncu uygulamasının menüsü (`Navigasyon.tsx`) ve altbilgisi. Yönetici linki içermez.
@@ -34,7 +34,7 @@ Bu dosya, projede **hangi parçanın nerede olduğunu**, **verilerin nereden ve 
    - Her ders nesnesi `DERSLER` dizisinde tanımlıdır.
    - Her derste gerçek Türk İşaret Dili (TİD) kuralına göre `elSayisi: "tek" | "cift"` (tek el / iki el), adım adım yapılış (`adimlar`), ipucu (`ipucu`), geçici emoji (`emoji`) ve resmi doğrulama bağlantısı (`kaynakUrl: "https://tidsozluk.aile.gov.tr/"`) bulunur.
 2. **Kodda Nasıl Okunuyor?**
-   - **Ders listesi (`app/(oyuncu)/dersler/page.tsx`):** `import { DERSLER } from "@/backend/veriler"` ile diziyi sunucuda okuyup `DersListesiIstemci` bileşenine `props` olarak geçirir.
+   - **Ders listesi (`app/(oyuncu)/dersler/page.tsx`):** `backend/mufredat.ts` içindeki `dersleriGetir()` ile dersleri sunucuda okuyup `DersYolu` bileşenine `props` olarak geçirir.
    - **Ders detayı (`app/(oyuncu)/dersler/[id]/page.tsx`):** Dinamik rota parametresi `params.id` ile `DERSLER.find((d) => d.id === params.id)` çağrılır; bulunamazsa `notFound()` çalışır.
    - Sayfada **"Resmi TİD Sözlüğünde Doğrula ↗"** bağlantısı `ders.kaynakUrl` üzerinden yeni sekmede açılır.
 3. **Kendi Gerçek Görsel/Videonu Nasıl Eklersin?**
@@ -134,7 +134,7 @@ Yönerge kuralı: *istemci yalnızca "kullanıcı şu eylemi yaptı" der, kaç p
 - **Klasör Ayrımı:** Proje `frontend/`, `backend/` ve `app/` olarak ayrıldı; Yönetici Paneli `/admin` altında bağımsız layout ve giriş ekranıyla ayrıldı.
 - **TİD Sözlük Medya İçe Aktarımı & Doğrulama Temizliği:**
   - Uygulama içindeki tüm *"TİD sözlüğünde doğrula"* butonları, bağlantıları ve metinleri kaldırıldı.
-  - `scripts/import-tid.ts` (`npm run import:tid`) yazıldı: `robots.txt` kontrolü ve istekler arası 1 sn bekleme ile `tidsozluk.aile.gov.tr` üzerinden gerçek video (`.mp4`) ve el şekli görsellerini (`.png`) `public/media/` altına indirip `data/tid-content.json` dosyasını üretir (hotlink ve yapay zekâ üretimi yok; bulunamayanlar `icerik_yok` işaretlenir).
+  - `scripts/import-tid.ts` (`npm run import:tid`) yazıldı (sonradan kaldırıldı): `robots.txt` kontrolü ve istekler arası 1 sn bekleme ile `tidsozluk.aile.gov.tr` üzerinden gerçek video (`.mp4`) ve el şekli görsellerini (`.png`) `public/media/` altına indirip `data/tid-content.json` dosyasını üretiyordu (hotlink ve yapay zekâ üretimi yok; bulunamayanlar `icerik_yok` işaretlendi). İndirilen videoların yerine sonra kendi karakterimizin videoları kondu.
   - `backend/tidIcerik.ts` (`server-only`) merkezi JSON dosyasını okur; `frontend/components/TidMedyaOynatici.tsx` lazy-load, `preload="metadata"`, sessiz döngü, `0.5x` yavaş oynatma, skeleton ve fallback desteği sunar.
   - `frontend/components/DersPratikAlani.tsx` yalnızca `data/tid-content.json` kayıtlarını kullanan medya tabanlı quiz ve eşleştirme alıştırmasına geçirildi.
   - `/admin/icerik` sayfası eklenerek hangi harf ve kelimenin video/görselinin mevcut, hangisinin eksik olduğu tabloyla görünür hale getirildi.
@@ -149,7 +149,7 @@ Yönerge kuralı: *istemci yalnızca "kullanıcı şu eylemi yaptı" der, kaç p
 - **Özgün Marka Kimliği & Tasarım Yenilemesi:**
   - **Renk Paleti (CSS Değişkenleri):** `app/globals.css` ve `tailwind.config.js` içinde 3 ana renk tanımlandı — Ana renk derin çam yeşili (`#134E4A`), tek vurgu rengi terracotta (`#E86A33`), nötr zemin (`#FAF7F2` açık / `#0F1F1A` koyu).
   - **Arka Plan:** AI görselleri ve bulanık blob'lar kaldırıldı; düz renk + çok hafif nokta ızgarası (`.handlingo-canvas`) uygulandı.
-  - **Hero & Marka Logosu:** Özel geometrik SVG logo (`HandLingoLogo.tsx`) ve düz renkli TİD harf kartları (A, B, C) illüstrasyonu (`HeroKartIllustrasyon.tsx`) eklendi; başlıkta yalnızca *"XP Kazan"* vurgulu.
+  - **Hero & Marka Logosu:** Özel geometrik SVG logo (`HandLingoLogo.tsx`) ve düz renkli TİD harf kartları (A, B, C) illüstrasyonu eklendi; başlıkta yalnızca *"XP Kazan"* vurguluydu. Harf kartları sonradan kaldırıldı, ana sayfada artık karakterimiz (`Maskot.tsx`) var.
   - **İkonlar & Kartlar:** Tüm emojiler kaldırılıp tek tip çizgi kalınlığına sahip `lucide-react` ikonlarına geçildi; kartlarda `1px` border, `8–12px` köşe yuvarlama ve düz buton stili kullanıldı.
   - **Tipografi:** `next/font/google` ile başlıklar için **Bricolage Grotesque**, gövde metni için **DM Sans** eklendi.
 - **PostgreSQL + Prisma ORM Veritabanı Katmanı (Hafta 9 & Final):**
@@ -169,7 +169,7 @@ Yönerge kuralı: *istemci yalnızca "kullanıcı şu eylemi yaptı" der, kaç p
   - Yönetici panelinde rozet ekleme, düzenleme ve silme veritabanına bağlandı.
   - Ders kartlarındaki XP, README kuralıyla aynı yapıldı (yeni ders 25, tekrar 10).
   - Quizde doğru cevabın hep ilk şıkta çıkması düzeltildi.
-- **Harf Kimlikleri Düzeltildi:** C/Ç, G/Ğ, I/İ, O/Ö, S/Ş ve U/Ü aynı kimliği (`harf-c` gibi) paylaştığı için birer sayfaları açılmıyordu. `data/tid-content.json` ve `scripts/import-tid.ts` içinde her harfe ayrı kimlik verildi (ör. `harf-c`, `harf-c-cengelli`). Veritabanındaki ders tablosu `npm run db:seed` ile güncellenir.
+- **Harf Kimlikleri Düzeltildi:** C/Ç, G/Ğ, I/İ, O/Ö, S/Ş ve U/Ü aynı kimliği (`harf-c` gibi) paylaştığı için birer sayfaları açılmıyordu. `data/tid-content.json` ve o zamanki `scripts/import-tid.ts` içinde her harfe ayrı kimlik verildi (ör. `harf-c`, `harf-c-cengelli`). Veritabanındaki ders tablosu `npm run db:seed` ile güncellenir.
 - **Eşleştirmede Aynı Görsel Sorunu Düzeltildi:** El şekli görseli birçok kelimede aynı olduğu için (ör. Merhaba ve Kitap) eşleştirmede görsel yerine işaret videosu gösteriliyor; her kelimenin videosu farklıdır.
 - **Dersler Duolingo Düzenine Göre Kuruldu:**
   - Eskiden her kelime ayrı bir dersti ve sorularda hiç öğretilmemiş kelimeler çıkıyordu. Artık her derste 4 yeni işaret var ve yalnızca öğretilmiş işaretler soruluyor.
@@ -181,7 +181,7 @@ Yönerge kuralı: *istemci yalnızca "kullanıcı şu eylemi yaptı" der, kaç p
   - TİD sözlüğünden indirilen 32 kelime videosu kaldırıldı. Yerlerine Blender'da modellediğimiz su samuru karakterinin videoları kondu. Dosya adları aynı kaldığı için (`public/media/kelime-….mp4`) sayfaların kodu değişmedi.
   - Hareketler sözlükteki videolara bakılarak tek tek elle ayarlandı; yapay zekâ ile görsel veya video üretilmedi.
   - El şekli çizimlerinin yerine de aynı videolardan alınan kareler kondu (`public/media/kelime-….png`).
-  - `npm run import:tid` komutu ve `scripts/import-tid.ts` içindeki indirme kodu kaldırıldı. `data/tid-content.json` içindeki `kaynak_url`, hareketin hangi sözlük kaydına göre yapıldığını gösterir.
+  - `npm run import:tid` komutu ve videoları indiren `scripts/import-tid.ts` dosyası kaldırıldı. `data/tid-content.json` içindeki `kaynak_url`, hareketin hangi sözlük kaydına göre yapıldığını gösterir.
   - Merhaba açıklamasındaki el konumu videoya göre düzeltildi.
 - **Daha Çok Tekrar ve Karakterli Arayüz:**
   - Her kelime öğretildikten hemen sonra o kelimeyle ilgili sorular soruluyor (`backend/mufredat.ts`). Yeni soru türleri: kelimeyi harflerden kurma (`HarfDizme.tsx`) ve "Bu işaret ... demek mi?".
