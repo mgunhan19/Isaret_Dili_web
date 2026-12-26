@@ -1,43 +1,20 @@
 "use client";
 
-import { useActionState } from "react";
-import { Award, Check, LogOut, Trash2 } from "lucide-react";
+import { Award, LogOut, Trash2 } from "lucide-react";
+import type { SunucuGorevi } from "@/backend/gorevDeposu";
+import { gunBicimi } from "@/backend/oyunlastirma";
 import type { Rozet } from "@/backend/tipler";
+import GorevFormu from "./GorevFormu";
 import RozetFormu from "./RozetFormu";
-import {
-  adminCikisYap,
-  gorevEkleAction,
-  gorevSilAction,
-  rozetSilAction,
-  type GorevFormDurumu,
-} from "./actions";
-
-interface SunucuGorevOzeti {
-  id: number;
-  baslik: string;
-  aciklama: string;
-  xp: number;
-  zorluk: "kolay" | "orta" | "zor";
-  aktif: boolean;
-}
-
-const baslangicGorev: GorevFormDurumu = {};
+import { adminCikisYap, gorevSilAction, rozetSilAction } from "./actions";
 
 export default function AdminPaneliIstemci({
   sunucuGorevleri,
   rozetler,
 }: {
-  sunucuGorevleri: SunucuGorevOzeti[];
+  sunucuGorevleri: SunucuGorevi[];
   rozetler: Rozet[];
 }) {
-  const [gorevDurumu, gorevFormAction, gorevBekliyor] = useActionState(
-    gorevEkleAction,
-    baslangicGorev
-  );
-
-  const h = gorevDurumu.hatalar;
-  const d = gorevDurumu.degerler;
-
   return (
     <div className="space-y-6">
       <form action={adminCikisYap} className="flex justify-end">
@@ -56,111 +33,41 @@ export default function AdminPaneliIstemci({
             Görev Yönetimi
           </h2>
 
-          <form action={gorevFormAction} className="space-y-3">
-            <label className="grid gap-1 text-xs font-medium text-ink">
-              Başlık
-              <input
-                name="baslik"
-                defaultValue={d?.baslik}
-                placeholder="Örn. Yedi Günlük Seri"
-                className="w-full p-2.5 rounded-lg border border-line bg-canvas text-sm text-ink font-normal"
-              />
-              {h?.baslik && (
-                <span className="text-xs text-accent">{h.baslik[0]}</span>
-              )}
-            </label>
-
-            <label className="grid gap-1 text-xs font-medium text-ink">
-              Açıklama
-              <textarea
-                name="aciklama"
-                defaultValue={d?.aciklama}
-                placeholder="Görev açıklaması"
-                className="w-full p-2.5 rounded-lg border border-line bg-canvas text-sm text-ink font-normal"
-              />
-              {h?.aciklama && (
-                <span className="text-xs text-accent">{h.aciklama[0]}</span>
-              )}
-            </label>
-
-            <div className="flex gap-3">
-              <label className="grid gap-1 text-xs font-medium text-ink w-32">
-                XP (5–500)
-                <input
-                  name="xp"
-                  type="number"
-                  defaultValue={d?.xp}
-                  placeholder="30"
-                  className="p-2.5 rounded-lg border border-line bg-canvas text-sm text-ink font-normal"
-                />
-                {h?.xp && <span className="text-xs text-accent">{h.xp[0]}</span>}
-              </label>
-
-              <label className="grid gap-1 text-xs font-medium text-ink flex-1">
-                Zorluk
-                <select
-                  name="zorluk"
-                  defaultValue={d?.zorluk ?? "kolay"}
-                  className="p-2.5 rounded-lg border border-line bg-canvas text-sm text-ink font-normal"
-                >
-                  <option value="kolay">Kolay</option>
-                  <option value="orta">Orta</option>
-                  <option value="zor">Zor</option>
-                </select>
-                {h?.zorluk && (
-                  <span className="text-xs text-accent">{h.zorluk[0]}</span>
-                )}
-              </label>
-            </div>
-
-            <label className="flex items-center gap-2 text-sm text-ink">
-              <input name="aktif" type="checkbox" defaultChecked /> Aktif
-            </label>
-
-            {gorevDurumu.mesaj && (
-              <p className="text-xs font-medium text-accent">{gorevDurumu.mesaj}</p>
-            )}
-
-            {gorevDurumu.basarili && (
-              <p className="inline-flex items-center gap-1 text-xs font-medium text-brand">
-                <Check className="w-3.5 h-3.5" strokeWidth={2} />
-                <span>Görev sunucuya kaydedildi.</span>
-              </p>
-            )}
-
-            <div>
-              <button
-                type="submit"
-                disabled={gorevBekliyor}
-                className="px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover disabled:opacity-50 text-[#FAF7F2] text-sm font-medium transition-colors"
-              >
-                {gorevBekliyor ? "Kaydediliyor..." : "Görevi Ekle"}
-              </button>
-            </div>
-          </form>
+          <GorevFormu />
 
           <div className="pt-4 border-t border-line space-y-2">
             {sunucuGorevleri.map((gorev) => (
               <div
                 key={gorev.id}
-                className="p-3 rounded-lg bg-surface-muted border border-line flex items-center justify-between gap-2"
+                className="p-3 rounded-lg bg-surface-muted border border-line space-y-2"
               >
-                <div>
-                  <p className="text-sm font-medium text-ink">
-                    #{gorev.id} {gorev.baslik} (+{gorev.xp} XP)
-                  </p>
-                  <p className="text-xs text-ink-muted">
-                    {gorev.zorluk} · {gorev.aktif ? "aktif" : "pasif"}
-                  </p>
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-medium text-ink">
+                      #{gorev.id} {gorev.baslik} (+{gorev.xp} XP)
+                    </p>
+                    <p className="text-xs text-ink-muted">
+                      {gorev.zorluk} · {gorev.aktif ? "aktif" : "pasif"} · bitiş:{" "}
+                      {gunBicimi.format(gorev.bitisTarihi)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => gorevSilAction(gorev.id)}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <span>Sil</span>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => gorevSilAction(gorev.id)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
-                >
-                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
-                  <span>Sil</span>
-                </button>
+                <details>
+                  <summary className="cursor-pointer text-xs font-medium text-brand">
+                    Düzenle
+                  </summary>
+                  <div className="pt-3">
+                    <GorevFormu gorev={gorev} />
+                  </div>
+                </details>
               </div>
             ))}
           </div>

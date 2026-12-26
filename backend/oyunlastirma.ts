@@ -70,7 +70,7 @@ export function rozetKazanildiMi(
 }
 
 // Türkiye saatine göre takvim günü: "2026-12-24"
-const gunBicimi = new Intl.DateTimeFormat("en-CA", {
+export const gunBicimi = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Istanbul",
   year: "numeric",
   month: "2-digit",
