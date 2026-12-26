@@ -4,6 +4,7 @@ import { randomBytes, scrypt } from "node:crypto";
 import { promisify } from "node:util";
 import dotenv from "dotenv";
 import {
+  GorevKosulTipi,
   PrismaClient,
   Rol,
   RozetKosulTipi,
@@ -113,7 +114,8 @@ const GOREV_TOHUMLARI: Array<{
   hedefSayi: number;
   xp: number;
   zorluk: Zorluk;
-  sonTarih: string;
+  kosulTipi: GorevKosulTipi;
+  bitisTarihi: Date;
   aktif: boolean;
 }> = [
   {
@@ -122,25 +124,28 @@ const GOREV_TOHUMLARI: Array<{
     hedefSayi: 1,
     xp: 20,
     zorluk: "kolay",
-    sonTarih: "Bugün 23:59",
+    kosulTipi: "dersTamamla",
+    bitisTarihi: gunSonra(1),
     aktif: true,
   },
   {
     baslik: "Sabah Rutini",
-    aciklama: "Merhaba selamlaşma dersini tamamlayarak güne başla.",
-    hedefSayi: 1,
+    aciklama: "Güne 2 ders tamamlayarak başla.",
+    hedefSayi: 2,
     xp: 30,
     zorluk: "kolay",
-    sonTarih: "Bugün 23:59",
+    kosulTipi: "dersTamamla",
+    bitisTarihi: gunSonra(1),
     aktif: true,
   },
   {
     baslik: "Alfabe Maratonu",
-    aciklama: "Hafta bitmeden 3 farklı TİD işaretini öğren ve pratik yap.",
-    hedefSayi: 3,
+    aciklama: "Hafta bitmeden 8 farklı TİD işaretini çalış.",
+    hedefSayi: 8,
     xp: 50,
     zorluk: "orta",
-    sonTarih: "Pazar 23:59",
+    kosulTipi: "isaretOgren",
+    bitisTarihi: gunSonra(7),
     aktif: true,
   },
   {
@@ -149,13 +154,18 @@ const GOREV_TOHUMLARI: Array<{
     hedefSayi: 1,
     xp: 40,
     zorluk: "zor",
-    sonTarih: "Pazar 23:59",
+    kosulTipi: "hatasizDers",
+    bitisTarihi: gunSonra(7),
     aktif: true,
   },
 ];
 
 function gunOnce(gun: number): Date {
   return new Date(Date.now() - gun * 24 * 60 * 60 * 1000);
+}
+
+function gunSonra(gun: number): Date {
+  return new Date(Date.now() + gun * 24 * 60 * 60 * 1000);
 }
 
 async function main() {
@@ -231,7 +241,8 @@ async function main() {
         hedefSayi: gorev.hedefSayi,
         xp: gorev.xp,
         zorluk: gorev.zorluk,
-        sonTarih: gorev.sonTarih,
+        kosulTipi: gorev.kosulTipi,
+        bitisTarihi: gorev.bitisTarihi,
         aktif: gorev.aktif,
       },
       create: gorev,

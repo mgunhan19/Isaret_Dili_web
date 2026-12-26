@@ -37,6 +37,12 @@ enum RozetKosulTipi {
   toplamXp
 }
 
+enum GorevKosulTipi {
+  dersTamamla
+  isaretOgren
+  hatasizDers
+}
+
 model Kullanici {
   id                  Int             @id @default(autoincrement())
   ad                  String          @db.VarChar(60)
@@ -152,7 +158,8 @@ model Gorev {
   hedefSayi       Int              @default(1) @map("hedef_sayi")
   xp              Int
   zorluk          Zorluk           @default(kolay)
-  sonTarih        String           @default("Pazar 23:59") @map("son_tarih")
+  kosulTipi       GorevKosulTipi   @default(dersTamamla) @map("kosul_tipi")
+  bitisTarihi     DateTime         @default(now()) @map("bitis_tarihi") @db.Timestamptz
   aktif           Boolean          @default(true)
   olusturmaTarihi DateTime         @default(now()) @map("olusturma_tarihi") @db.Timestamptz
 
