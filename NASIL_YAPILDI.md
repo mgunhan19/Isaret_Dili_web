@@ -107,9 +107,7 @@ Bu dosya, projede **hangi parçanın nerede olduğunu**, **verilerin nereden ve 
 
 **Neden kontrol iki yerde?** Proxy atlanabilir ve çerezdeki rol eski olabilir. Bu yüzden her korumalı sayfa, Server Action ve yazma ucu kontrolü kendi içinde tekrar yapar.
 
-**Görev tamamlama:** `gorevTamamla()` görev kaydını, puan kaydını ve toplam XP'yi tek `$transaction` içinde yazar; `(kullanici_id, gorev_id)` bileşik anahtarı aynı görevin iki kez ödül vermesini engeller.
-
-**Henüz eksik olan:** Görevin hedefinin gerçekten yapılıp yapılmadığı kontrol edilmiyor ve görev sayfasında "Ödülü Al" butonu yok.
+**Görev tamamlama ve sunucu doğrulaması:** Her görev veritabanında `kosulTipi` (`dersTamamla`, `isaretOgren`, `hatasizDers`), `hedefSayi` ve gerçek bir `bitisTarihi` (`timestamptz`) tutar. `backend/gorevDeposu.ts` içindeki `ilerlemeHesapla()` yalnızca görev oluşturulduktan sonra ve süresi dolmadan yapılan `ders_tamamlamalari` kayıtlarını sayar (`Set` ile tekrarsız). `oyuncuGorevleriniGetir()` yalnızca aktif ve süresi dolmamış görevleri ilerlemeleriyle birlikte `/gorevler` sayfasına verir. Oyuncu `GorevKarti.tsx` üzerinden **"Ödülü Al"** düğmesine bastığında `odulAlAction` Server Action'ı çalışır; `gorevTamamla()` hedefi ve bitiş tarihini sunucuda yeniden doğrular, görev kaydını, puan kaydını, toplam XP'yi ve hak edilen rozetleri tek `$transaction` içinde yazar. `(kullanici_id, gorev_id)` bileşik anahtarı (`P2002`) aynı görevin iki kez ödül vermesini engeller. Yönetici panelinde `app/admin/GorevFormu.tsx` tek form üzerinden hem yeni görev ekler hem mevcut görevleri düzenler.
 
 ### Ders XP'si, günlük seri ve rozetler sunucuda (Final yönergesi, Hafta 13 kontrolü)
 
@@ -194,3 +192,10 @@ Yönerge kuralı: *istemci yalnızca "kullanıcı şu eylemi yaptı" der, kaç p
   - Dersin üstündeki şerit (`KelimeIlerlemesi.tsx`) ve sonuç ekranı her kelimede kaç doğru yapıldığını gösteriyor. İkisi de `kelimeSonuclari` fonksiyonunu kullanıyor.
   - Su samurunun arka plansız pozları Blender'da çekilip `public/karakter` içine kondu; `Maskot.tsx` bunları gösteriyor.
   - Renkler karakterin kapüşonlusuna göre yeşil, sarı ve turuncu oldu (`app/globals.css`). Basınca aşağı inen düğmeler `Dugme.tsx` içinde.
+- **Süreli Görevler, Sunucu Doğrulaması, Yönetici Görev Düzenleme ve Mobil İyileştirmeler:**
+  - `package.json` içindeki veritabanı script'leri `dotenv-cli -e .env.local` olarak düzeltildi.
+  - `prisma/schema.prisma` dosyasına `GorevKosulTipi` enum'u ve `bitisTarihi` (`@db.Timestamptz`) eklendi, düz metin `sonTarih` kaldırıldı; migration ve `prisma/seed.ts` güncellendi.
+  - `backend/gorevDeposu.ts` içine `ilerlemeHesapla()`, `oyuncuGorevleriniGetir()` ve hedef/süre doğrulamalı `gorevTamamla()` (`$transaction` + `P2002`) eklendi; `POST /api/gorevler/[id]/tamamla` yeni sonuç tiplerine (`404`/`409`) bağlandı.
+  - `app/(oyuncu)/gorevler/actions.ts` (`odulAlAction`), `frontend/components/GorevKarti.tsx` (`useActionState` + ilerleme çubuğu + Ödülü Al) ve `app/(oyuncu)/gorevler/page.tsx` birbirine bağlandı; kullanılmayan `GorevListesiIstemci.tsx` silindi.
+  - `app/admin/GorevFormu.tsx` ile yönetici paneline görev düzenleme desteği eklendi (`gorevKaydetAction`, `GOREV_KOSULLARI`, `gunBicimi`).
+  - 360px mobil görünümde bölünen/kesilen metinler `GorevKarti.tsx`, `LiderlikTablosuIstemci.tsx` ve `IsaretKarti.tsx` dosyalarında Tailwind sınıflarıyla (`shrink-0`, `whitespace-nowrap`, `flex-wrap`) düzeltildi.

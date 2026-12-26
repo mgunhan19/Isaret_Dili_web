@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Target } from "lucide-react";
 import { girisGerekli } from "@/backend/dal";
-import { gorevleriListele } from "@/backend/gorevDeposu";
+import { oyuncuGorevleriniGetir } from "@/backend/gorevDeposu";
+import GorevKarti from "@/frontend/components/GorevKarti";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default async function GorevlerSayfasi() {
-  await girisGerekli(); // proxy olsa da olmasa da kontrol burada
-  const gorevler = await gorevleriListele({ aktif: true });
+  const kullanici = await girisGerekli(); // proxy olsa da olmasa da kontrol burada
+  const gorevler = await oyuncuGorevleriniGetir(kullanici.id);
 
   return (
     <div className="space-y-8">
@@ -28,37 +28,13 @@ export default async function GorevlerSayfasi() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {gorevler.map((g) => (
-          <div
-            key={g.id}
-            className="p-5 bg-surface rounded-xl border border-line"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <span className="w-9 h-9 rounded-lg bg-brand-soft text-brand inline-flex items-center justify-center shrink-0">
-                  <Target className="w-4 h-4" strokeWidth={1.75} />
-                </span>
-                <div>
-                  <h2 className="font-display text-base font-semibold text-ink">
-                    {g.baslik}
-                  </h2>
-                  <span className="inline-block mt-1 px-2 py-0.5 rounded-md text-xs font-medium bg-surface-muted text-ink-muted capitalize">
-                    Zorluk: {g.zorluk}
-                  </span>
-                </div>
-              </div>
-              <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-accent-soft text-accent">
-                +{g.xp} XP
-              </span>
-            </div>
+      {gorevler.length === 0 && (
+        <p className="text-sm text-ink-muted">Şu anda açık görev yok.</p>
+      )}
 
-            {g.aciklama && (
-              <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-                {g.aciklama}
-              </p>
-            )}
-          </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {gorevler.map((gorev) => (
+          <GorevKarti key={gorev.id} gorev={gorev} />
         ))}
       </div>
     </div>

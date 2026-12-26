@@ -187,10 +187,11 @@ erDiagram
         int id PK
         varchar baslik UK
         text aciklama
+        enum kosul_tipi
         int hedef_sayi
         int xp
         enum zorluk
-        text son_tarih
+        timestamptz bitis_tarihi
         boolean aktif
     }
 
@@ -232,3 +233,9 @@ Oyuncu girişi `/giris`, kayıt `/kayit`, yönetici girişi `/admin` adresindedi
 | :--- | :--- | :--- |
 | **Yönetici** | `admin@handlingo.dev` | `Admin123!` |
 | **Oyuncu** | `oyuncu@handlingo.dev` | `Oyuncu123!` |
+
+---
+
+## 🤖 Yapay Zekâ Kullanım Beyanı
+
+Proje geliştirme sürecinde yapay zekâ araçlarından kod inceleme, hata ayıklama, mimari kontrol ve görev rehberinin hazırlanması aşamalarında destek alınmıştır. Tüm veritabanı tasarımı, sunucu doğrulamaları, arayüz düzenlemeleri ve Blender ile hazırlanan işaret videoları ekip üyeleri tarafından incelenip test edilerek projeye entegre edilmiştir.

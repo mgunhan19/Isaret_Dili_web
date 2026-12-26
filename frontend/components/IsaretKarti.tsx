@@ -50,7 +50,7 @@ export default function IsaretKarti({ icerik, ogrenildiMi = false }: IsaretKarti
           </span>
         )}
       </span>
-      <span className="flex items-center justify-between gap-2 px-4 py-3">
+      <span className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
         <span className="font-display text-lg font-bold text-ink">{icerik.metin}</span>
         {ogrenildiMi && (
           <span className="inline-flex items-center gap-1 text-sm font-semibold text-brand">

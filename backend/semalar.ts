@@ -16,6 +16,23 @@ const GorevAlanlari = z.object({
     .min(5, "XP en az 5 olmalı")
     .max(500, "XP en fazla 500 olabilir"),
   zorluk: z.enum(["kolay", "orta", "zor"], "Zorluk kolay, orta veya zor olmalı"),
+  kosulTipi: z.enum(
+    ["dersTamamla", "isaretOgren", "hatasizDers"],
+    "Geçerli bir koşul seçin"
+  ),
+  hedefSayi: z.coerce
+    .number({ error: "Hedef bir sayı olmalı" })
+    .int("Hedef tam sayı olmalı")
+    .min(1, "Hedef en az 1 olmalı")
+    .max(100, "Hedef en fazla 100 olabilir"),
+  // Formdan "2026-12-31" gelir, o günün Türkiye saatiyle son anına çevrilir
+  bitisTarihi: z
+    .string()
+    .regex(
+      /^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/,
+      "Bir bitiş tarihi seçin"
+    )
+    .transform((gun) => new Date(`${gun}T23:59:59+03:00`)),
   aktif: z.boolean(),
 });
 

@@ -77,12 +77,12 @@ export default function LiderlikTablosuIstemci({
                         </span>
                       )}
                     </p>
-                    <p className="mt-0.5 flex items-center gap-2 text-xs text-ink-muted">
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-ink-muted">
                       <span>
                         Seviye {satir.seviye.seviye} · {satir.seviye.unvan}
                       </span>
                       <span>·</span>
-                      <span className="inline-flex items-center gap-1">
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap">
                         <Flame className="w-3 h-3 text-accent" strokeWidth={1.75} />
                         {satir.oyuncu.gunlukSeri} gün
                       </span>
@@ -90,7 +90,7 @@ export default function LiderlikTablosuIstemci({
                   </div>
                 </div>
 
-                <span className="font-display text-base font-semibold text-brand">
+                <span className="shrink-0 whitespace-nowrap font-display text-base font-semibold text-brand">
                   {satir.gosterilenXp} XP
                 </span>
               </div>

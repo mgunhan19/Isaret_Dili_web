@@ -1,4 +1,4 @@
-import type { RozetKosulTipi } from "./tipler";
+import type { GorevKosulTipi, RozetKosulTipi } from "./tipler";
 
 // Oyunlaştırma kurallarının sabit değerleri (README'deki tablolarla aynı olmalı).
 // İstemci bunları yalnızca göstermek için okur; puanı sunucu hesaplar.
@@ -36,4 +36,11 @@ export const ROZET_KOSULLARI: Record<
     etiket: "Görev Sayısı",
     metin: (n) => `${n} görevi tamamlamak`,
   },
+};
+
+// Yönetici formundaki görev koşulu seçenekleri
+export const GOREV_KOSULLARI: Record<GorevKosulTipi, string> = {
+  dersTamamla: "Ders tamamla",
+  isaretOgren: "Farklı işaret çalış",
+  hatasizDers: "Hatasız ders bitir",
 };

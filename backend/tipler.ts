@@ -55,15 +55,17 @@ export interface Rozet {
   hedefDeger: number;
 }
 
+export type GorevKosulTipi = "dersTamamla" | "isaretOgren" | "hatasizDers";
+
+// Görev kartında gösterilen bilgiler
 export interface Gorev {
-  id: string;
+  id: number;
   baslik: string;
   aciklama: string;
   hedefSayi: number;
   mevcutIlerleme: number;
   xpOdulu: number;
   sonTarih: string;
-  emoji: string;
   tamamlandiMi: boolean;
 }
 

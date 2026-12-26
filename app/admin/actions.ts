@@ -4,7 +4,7 @@ import * as z from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
-import { gorevOlustur, gorevSil } from "@/backend/gorevDeposu";
+import { gorevGuncelle, gorevOlustur, gorevSil } from "@/backend/gorevDeposu";
 import { rozetGuncelle, rozetOlustur, rozetSil } from "@/backend/rozetDeposu";
 import { GirisSemasi, GorevOlusturSemasi, RozetSemasi } from "@/backend/semalar";
 import { idOku } from "@/backend/api";
@@ -49,7 +49,8 @@ export type GorevFormDurumu = {
   degerler?: Record<string, string>;
 };
 
-export async function gorevEkleAction(
+// Formda id varsa görevi günceller, yoksa yeni görev ekler
+export async function gorevKaydetAction(
   _onceki: GorevFormDurumu,
   formData: FormData
 ): Promise<GorevFormDurumu> {
@@ -63,11 +64,15 @@ export async function gorevEkleAction(
     aciklama: String(formData.get("aciklama") ?? ""),
     xp: String(formData.get("xp") ?? ""),
     zorluk: String(formData.get("zorluk") ?? ""),
+    kosulTipi: String(formData.get("kosulTipi") ?? ""),
+    hedefSayi: String(formData.get("hedefSayi") ?? ""),
+    bitisTarihi: String(formData.get("bitisTarihi") ?? ""),
+    aktif: formData.get("aktif") === "on" ? "on" : "",
   };
 
   const sonuc = GorevOlusturSemasi.safeParse({
     ...ham,
-    aktif: formData.get("aktif") === "on",
+    aktif: ham.aktif === "on",
   });
 
   if (!sonuc.success) {
@@ -79,7 +84,14 @@ export async function gorevEkleAction(
   }
 
   try {
-    await gorevOlustur(sonuc.data);
+    if (formData.has("id")) {
+      const id = idOku(String(formData.get("id")));
+      if (id === null || !(await gorevGuncelle(id, sonuc.data))) {
+        return { mesaj: "Görev bulunamadı.", degerler: ham };
+      }
+    } else {
+      await gorevOlustur(sonuc.data);
+    }
   } catch (e) {
     if (
       e instanceof Prisma.PrismaClientKnownRequestError &&
