@@ -1,4 +1,4 @@
-import { gorevGetir, gorevTamamla } from "@/backend/gorevDeposu";
+import { gorevTamamla } from "@/backend/gorevDeposu";
 import { hata, idOku, yetkiKontrol } from "@/backend/api";
 
 type Baglam = { params: Promise<{ id: string }> };
@@ -11,17 +11,18 @@ export async function POST(_request: Request, { params }: Baglam) {
   const id = idOku((await params).id);
   if (id === null) return hata(400, "Geçersiz id");
 
-  const gorev = await gorevGetir(id);
-  if (!gorev) return hata(404, "Görev bulunamadı");
-  if (!gorev.aktif) return hata(409, "Pasif görev tamamlanamaz");
-
-  // XP miktarını istemci değil, sunucudaki görev kaydı belirler
-  const yeniRozetler = await gorevTamamla(yetki.kullanici.id, id);
-  if (!yeniRozetler) return hata(409, "Bu görevi zaten tamamladınız");
+  // Hedefi ve XP miktarını istemci değil, sunucu belirler
+  const sonuc = await gorevTamamla(yetki.kullanici.id, id);
+  if (sonuc.durum === "kapali")
+    return hata(404, "Görev bulunamadı veya süresi doldu");
+  if (sonuc.durum === "eksik")
+    return hata(409, "Görevin hedefine henüz ulaşmadınız");
+  if (sonuc.durum === "zaten")
+    return hata(409, "Bu görevi zaten tamamladınız");
 
   return Response.json({
     oyuncu: yetki.kullanici.ad,
-    kazanilanXp: gorev.xp,
-    yeniRozetler: yeniRozetler.map((r) => r.ad),
+    kazanilanXp: sonuc.xp,
+    yeniRozetler: sonuc.yeniRozetler.map((r) => r.ad),
   });
 }
