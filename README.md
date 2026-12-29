@@ -271,11 +271,11 @@ Bu projede yapay zekâ araçlarından yararlandık ve **kodun önemli bir bölü
 | Bölüm | Kullanılan araç | Yapay zekânın katkısı |
 | :--- | :--- | :--- |
 | İlk arayüz ve sayfalar | Antigravity | Kodun yazılması |
-| Kayıt, giriş, roller ve e-posta doğrulama |(Eposta doğrulama Claude) | Kodun yazılması ve test edilmesi |
+| Kayıt, giriş, roller ve e-posta doğrulama |(Eposta doğrulama Claude) |Eposta doğrulama |
 | XP, günlük seri, rozetler ve ders akışı | Claude | Kodun yazılması ve test edilmesi |
 | Su samuru karakteri ve 32 işaret videosu | Claude + Blender | Karakteri ve hareketleri oluşturan Python betiklerinin yazılması. Hareketler TİD Sözlüğü videolarına bakılarak ayarlandı; yapay zekâ ile görsel üreten bir araç kullanılmadı |
-| Görevler bölümü ve tasarlanması | Feyzi Can Cingözler | Adım adım rehber ve örnek kod hazırlanması |
+| Görevler bölümü ve tasarlanması | Feyzi Can Cingözler | - |
 | Güvenlik adımları (giriş sınırı, hata sayfaları, ortam değişkeni kontrolü, silme onayı) | Claude | Kodun yazılması ve test edilmesi |
-| README ve proje notları | Mehmet Günhan | Metnin ve ekran görüntülerinin hazırlanması |
+| README ve proje notları | Mehmet Günhan |* |
 
 Claude ile yazılan commit'lerin çoğunda `Co-Authored-By: Claude` satırı bulunur.
