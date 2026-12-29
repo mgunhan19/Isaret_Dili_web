@@ -252,9 +252,8 @@ async function main() {
   console.log(`✓ ${GOREV_TOHUMLARI.length} görev eklendi/güncellendi.`);
 
   // 4. Demo ve Örnek Kullanıcılar
-  // Demo Yönetici: admin@handlingo.dev / Admin123!
+  // Yönetici burada oluşturulmaz: .env.local'daki YONETICI_EPOSTA ile kayıt olan kişi yönetici olur
   // Demo Oyuncu:   oyuncu@handlingo.dev / Oyuncu123!
-  const yoneticiHash = await parolaHashle("Admin123!");
   const oyuncuHash = await parolaHashle("Oyuncu123!");
 
   const ornekKullanicilar: Array<{
@@ -269,27 +268,6 @@ async function main() {
     tamamlananGorevSayisi: number;
     puanKayitlari: Array<{ eylem: string; xp: number; gunOnce: number }>;
   }> = [
-    {
-      ad: "Mehmet Günhan",
-      eposta: "admin@handlingo.dev",
-      parolaHash: yoneticiHash,
-      rol: "yonetici",
-      toplamXp: 340,
-      gunlukSeri: 4,
-      hatasizOturumSayisi: 2,
-      tamamlananDersler: ["kelime-merhaba", "kelime-aile", "kelime-anne"],
-      tamamlananGorevSayisi: 2,
-      puanKayitlari: [
-        { eylem: "Merhaba dersi tamamlandı", xp: 25, gunOnce: 0 },
-        { eylem: "Hatasız oturum bonusu", xp: 10, gunOnce: 0 },
-        { eylem: "Günlük seri (streak) bonusu", xp: 10, gunOnce: 0 },
-        { eylem: "Aile dersi tamamlandı", xp: 25, gunOnce: 1 },
-        { eylem: "Anne dersi tamamlandı", xp: 25, gunOnce: 2 },
-        { eylem: "Sabah Rutini görevi tamamlandı", xp: 30, gunOnce: 3 },
-        { eylem: "Günün İlk Dersi görevi tamamlandı", xp: 20, gunOnce: 4 },
-        { eylem: "Geçmiş pratik oturumları", xp: 195, gunOnce: 14 },
-      ],
-    },
     {
       ad: "Feyzi Can Cingözler",
       eposta: "oyuncu@handlingo.dev",
@@ -484,7 +462,6 @@ async function main() {
   }
 
   console.log(`✓ ${ornekKullanicilar.length} kullanıcı ve ilişkili kayıtları hazır.`);
-  console.log("  Demo Yönetici -> admin@handlingo.dev / Admin123!");
   console.log("  Demo Oyuncu   -> oyuncu@handlingo.dev / Oyuncu123!");
 }
 

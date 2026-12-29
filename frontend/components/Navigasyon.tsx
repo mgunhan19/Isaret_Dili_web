@@ -39,6 +39,12 @@ export default function Navigasyon() {
           <Link href="/profil" className="whitespace-nowrap hover:text-ink transition-colors">
             Profil
           </Link>
+          {/* Bağlantıyı gizlemek yalnızca görünüm içindir; yetkiyi /admin sayfası sunucuda denetler */}
+          {oyuncu?.rol === "yonetici" && (
+            <Link href="/admin" className="whitespace-nowrap hover:text-ink transition-colors">
+              Yönetici Paneli
+            </Link>
+          )}
         </div>
 
         <div className="flex items-center gap-2 sm:gap-2.5">

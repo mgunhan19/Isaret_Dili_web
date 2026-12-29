@@ -220,3 +220,4 @@ Yönerge kuralı: *istemci yalnızca "kullanıcı şu eylemi yaptı" der, kaç p
   - `app/admin/GorevFormu.tsx` ile yönetici paneline görev düzenleme desteği eklendi (`gorevKaydetAction`, `GOREV_KOSULLARI`, `gunBicimi`).
   - 360px mobil görünümde bölünen/kesilen metinler `GorevKarti.tsx`, `LiderlikTablosuIstemci.tsx` ve `IsaretKarti.tsx` dosyalarında Tailwind sınıflarıyla (`shrink-0`, `whitespace-nowrap`, `flex-wrap`) düzeltildi.
 - **Hafta 13 Eksikleri Tamamlandı:** Giriş denemesi sınırı, Türkçe hata sayfaları, ortam değişkenlerinin Zod ile doğrulanması ve yönetici panelinde silme onayı eklendi (bkz. bölüm 4.1).
+- **Yönetici Bağlantısı ve Demo Yönetici Bilgisi:** Üst menüde yalnızca yöneticinin gördüğü "Yönetici Paneli" bağlantısı var (`Navigasyon.tsx`). Yetkiyi yine sunucu denetler. Demo yöneticinin e-postası ve parolası `README.md`, `.env.example` ve `prisma/seed.ts` dosyalarından kaldırıldı; yönetici artık `YONETICI_EPOSTA` adresiyle kayıt olarak açılıyor.

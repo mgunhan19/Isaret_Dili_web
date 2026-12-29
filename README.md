@@ -231,8 +231,9 @@ Oyuncu girişi `/giris`, kayıt `/kayit`, yönetici girişi `/admin` adresindedi
 
 | Rol | E-posta | Parola |
 | :--- | :--- | :--- |
-| **Yönetici** | `admin@handlingo.dev` | `Admin123!` |
 | **Oyuncu** | `oyuncu@handlingo.dev` | `Oyuncu123!` |
+
+Yönetici hesabının bilgileri güvenlik nedeniyle depoda yer almaz, teslimde ayrıca verilir. Yerelde yönetici olmak için `.env.local` dosyasındaki `YONETICI_EPOSTA` adresiyle `/kayit` sayfasından kayıt olun.
 
 ---
 
