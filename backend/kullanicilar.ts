@@ -1,4 +1,5 @@
 import "server-only";
+import { env } from "./env";
 import { prisma } from "./prisma";
 import type { Rol } from "./tipler";
 
@@ -16,7 +17,6 @@ export async function kullaniciOlustur(veri: {
   parolaHash: string;
 }) {
   // .env.local'daki YONETICI_EPOSTA ile kayıt olan kişi yönetici olur
-  const yoneticiEposta = process.env.YONETICI_EPOSTA?.trim().toLowerCase();
-  const rol: Rol = veri.eposta === yoneticiEposta ? "yonetici" : "oyuncu";
+  const rol: Rol = veri.eposta === env.YONETICI_EPOSTA ? "yonetici" : "oyuncu";
   return prisma.kullanici.create({ data: { ...veri, rol } });
 }

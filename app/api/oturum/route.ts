@@ -1,5 +1,5 @@
 import { GirisSemasi } from "@/backend/semalar";
-import { kimlikDogrula, mevcutKullanici } from "@/backend/dal";
+import { COK_DENEME, girisDene, mevcutKullanici } from "@/backend/dal";
 import { oturumOlustur, oturumSil } from "@/backend/oturum";
 import { dogrulamaHatasi, govdeOku, hata } from "@/backend/api";
 
@@ -20,9 +20,11 @@ export async function POST(request: Request) {
   const sonuc = GirisSemasi.safeParse(govde);
   if (!sonuc.success) return dogrulamaHatasi(sonuc.error);
 
-  const kullanici = await kimlikDogrula(sonuc.data.eposta, sonuc.data.parola);
-  if (!kullanici) return hata(401, "E-posta veya parola hatalı");
+  const giris = await girisDene(sonuc.data.eposta, sonuc.data.parola);
+  if (giris.durum === "engelli") return hata(429, COK_DENEME);
+  if (giris.durum === "hatali") return hata(401, "E-posta veya parola hatalı");
 
+  const { kullanici } = giris;
   await oturumOlustur({ kullaniciId: kullanici.id, rol: kullanici.rol });
   return Response.json({ id: kullanici.id, ad: kullanici.ad, rol: kullanici.rol });
 }

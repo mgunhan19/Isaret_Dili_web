@@ -1,8 +1,9 @@
 import "server-only";
 import nodemailer from "nodemailer";
+import { env } from "./env";
 
 export function epostaAyarliMi() {
-  return Boolean(process.env.EPOSTA_KULLANICI && process.env.EPOSTA_SIFRE);
+  return Boolean(env.EPOSTA_KULLANICI && env.EPOSTA_SIFRE);
 }
 
 // Gönderilemezse hata fırlatır
@@ -16,19 +17,19 @@ export async function dogrulamaKoduGonder(alici: string, kod: string) {
     return;
   }
 
-  const port = Number(process.env.EPOSTA_PORT ?? 465);
+  const port = env.EPOSTA_PORT;
   const tasiyici = nodemailer.createTransport({
-    host: process.env.EPOSTA_HOST ?? "smtp.gmail.com",
+    host: env.EPOSTA_HOST,
     port,
     secure: port === 465,
     requireTLS: port !== 465, // şifre asla şifrelenmemiş bağlantıdan gitmez
-    auth: { user: process.env.EPOSTA_KULLANICI, pass: process.env.EPOSTA_SIFRE },
+    auth: { user: env.EPOSTA_KULLANICI, pass: env.EPOSTA_SIFRE },
     connectionTimeout: 10_000,
     socketTimeout: 15_000,
   });
 
   await tasiyici.sendMail({
-    from: { name: "HandLingo", address: process.env.EPOSTA_KULLANICI! },
+    from: { name: "HandLingo", address: env.EPOSTA_KULLANICI! },
     to: alici,
     subject: "HandLingo e-posta doğrulama kodu",
     text: `HandLingo kaydını tamamlamak için doğrulama kodun: ${kod}

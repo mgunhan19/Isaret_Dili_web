@@ -17,7 +17,7 @@ import {
   koduDogrula,
   yeniKodGonder,
 } from "@/backend/bekleyenKayitlar";
-import { kimlikDogrula } from "@/backend/dal";
+import { COK_DENEME, girisDene } from "@/backend/dal";
 
 export type HesapDurumu = {
   hatalar?: Partial<Record<string, string[]>>;
@@ -126,10 +126,14 @@ export async function girisYap(
     return { hatalar: z.flattenError(sonuc.error).fieldErrors, degerler };
   }
 
-  const kullanici = await kimlikDogrula(sonuc.data.eposta, sonuc.data.parola);
+  const giris = await girisDene(sonuc.data.eposta, sonuc.data.parola);
+  if (giris.durum === "engelli") return { mesaj: COK_DENEME, degerler };
   // Hangisinin yanlış olduğunu söylemiyoruz: e-posta mı, parola mı
-  if (!kullanici) return { mesaj: "E-posta veya parola hatalı.", degerler };
+  if (giris.durum === "hatali") {
+    return { mesaj: "E-posta veya parola hatalı.", degerler };
+  }
 
+  const { kullanici } = giris;
   await oturumOlustur({ kullaniciId: kullanici.id, rol: kullanici.rol });
   redirect("/profil");
 }

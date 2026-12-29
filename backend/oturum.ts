@@ -1,22 +1,15 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { env } from "./env";
 import type { Rol } from "./tipler";
 
 export type OturumVerisi = { kullaniciId: number; rol: Rol };
 
 const YEDI_GUN = 7 * 24 * 60 * 60 * 1000;
 
-// Anahtar eksikse boş anahtarla imzalamak yerine açık bir hata veririz
-function anahtarGetir() {
-  const deger = process.env.OTURUM_ANAHTARI;
-  if (!deger || deger.length < 32) {
-    throw new Error(
-      "OTURUM_ANAHTARI .env.local dosyasında tanımlı ve en az 32 karakter olmalı"
-    );
-  }
-  return new TextEncoder().encode(deger);
-}
+// Anahtarın varlığı ve uzunluğu backend/env.ts'te doğrulanır
+const ANAHTAR = new TextEncoder().encode(env.OTURUM_ANAHTARI);
 
 // JWT imzalanır, şifrelenmez: içeriğini herkes okuyabilir, ama kimse değiştiremez
 export async function imzala(veri: OturumVerisi) {
@@ -24,16 +17,15 @@ export async function imzala(veri: OturumVerisi) {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(anahtarGetir());
+    .sign(ANAHTAR);
 }
 
 export async function dogrula(
   token: string | undefined
 ): Promise<OturumVerisi | null> {
   if (!token) return null;
-  const anahtar = anahtarGetir();
   try {
-    const { payload } = await jwtVerify<OturumVerisi>(token, anahtar, {
+    const { payload } = await jwtVerify<OturumVerisi>(token, ANAHTAR, {
       algorithms: ["HS256"],
     });
     return { kullaniciId: payload.kullaniciId, rol: payload.rol };

@@ -9,7 +9,7 @@ interface OturumContextTipi {
 
 const OturumContext = createContext<OturumContextTipi | null>(null);
 
-// Oyuncu verisi app/layout.tsx'te veritabanından okunur. Burada kopyası tutulmaz;
+// Oyuncu verisi app/(oyuncu)/layout.tsx'te veritabanından okunur. Burada kopyası tutulmaz;
 // Server Action'daki revalidatePath sonrası yeni değer kendiliğinden gelir.
 export default function OturumSaglayici({
   oyuncu,

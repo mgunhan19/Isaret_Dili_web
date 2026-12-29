@@ -8,7 +8,7 @@ import { gorevGuncelle, gorevOlustur, gorevSil } from "@/backend/gorevDeposu";
 import { rozetGuncelle, rozetOlustur, rozetSil } from "@/backend/rozetDeposu";
 import { GirisSemasi, GorevOlusturSemasi, RozetSemasi } from "@/backend/semalar";
 import { idOku } from "@/backend/api";
-import { kimlikDogrula, mevcutKullanici } from "@/backend/dal";
+import { COK_DENEME, girisDene, mevcutKullanici } from "@/backend/dal";
 import { oturumOlustur, oturumSil } from "@/backend/oturum";
 import type { HesapDurumu } from "@/app/hesap/actions";
 
@@ -28,11 +28,13 @@ export async function adminGirisYap(
     return { hatalar: z.flattenError(sonuc.error).fieldErrors, degerler };
   }
 
-  const kullanici = await kimlikDogrula(sonuc.data.eposta, sonuc.data.parola);
-  if (kullanici?.rol !== "yonetici") {
+  const giris = await girisDene(sonuc.data.eposta, sonuc.data.parola, "yonetici");
+  if (giris.durum === "engelli") return { mesaj: COK_DENEME, degerler };
+  if (giris.durum === "hatali") {
     return { mesaj: "Hatalı yönetici e-postası veya parolası.", degerler };
   }
 
+  const { kullanici } = giris;
   await oturumOlustur({ kullaniciId: kullanici.id, rol: kullanici.rol });
   redirect("/admin");
 }

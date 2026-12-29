@@ -12,12 +12,12 @@ Bu dosya, projede **hangi parçanın nerede olduğunu**, **verilerin nereden ve 
   - `backend/oyunlastirma.ts`: `seviyeHesapla()`, `rozetKazanildiMi()`, `liderlikTablosuOlustur()` fonksiyonları (`filter`, `sort`, `map`). *(Hafta 2 Ders Notu)*
 - **`frontend/`** — Arayüz bileşenleri, Context'ler ve özel hook'lar:
   - `frontend/components/TemaSaglayici.tsx` & `TemaButonu.tsx`: `createContext` + `useEffect` ile `<html>` etiketine `dark` sınıfı ekleyip çıkaran koyu tema sistemi. *(Hafta 4 & Hafta 6 Ders Notu)*
-  - `frontend/components/OturumSaglayici.tsx`: Giriş yapan oyuncunun durumunu tutan Context; başlangıç verisini `app/layout.tsx` veritabanından okuyup verir (giriş yoksa `null`). *(Hafta 4 Ders Notu)*
+  - `frontend/components/OturumSaglayici.tsx`: Giriş yapan oyuncunun durumunu tutan Context; başlangıç verisini `app/(oyuncu)/layout.tsx` veritabanından okuyup verir (giriş yoksa `null`). *(Hafta 4 Ders Notu)*
   - `frontend/hooks/useFetch.ts`: API uçlarından `fetch` + `yanit.ok` + `try/catch` ile veri çekmek için özel hook. *(Hafta 2 & Hafta 4 Ders Notu)*
   - `frontend/components/DersYolu.tsx`, `RozetKarti.tsx`, `GorevKarti.tsx`, `DersPratikAlani.tsx`: Props alan, `map` + `key` ve koşullu render (`&&`, `?:`) kullanan yeniden kullanılabilir bileşenler. *(Hafta 3 & Hafta 6 Ders Notu)*
 - **`app/`** — Next.js App Router sayfaları ve birbirinden bağımsız layout'lar:
-  - `app/layout.tsx`: Kök HTML çerçevesi (yalnızca `TemaSaglayici` ve `OturumSaglayici` sarar).
-  - `app/(oyuncu)/layout.tsx`: Oyuncu uygulamasının menüsü (`Navigasyon.tsx`) ve altbilgisi. Yönetici linki içermez.
+  - `app/layout.tsx`: Kök HTML çerçevesi (yalnızca `TemaSaglayici` sarar; veritabanına gitmez).
+  - `app/(oyuncu)/layout.tsx`: Giriş yapan oyuncuyu okuyup `OturumSaglayici`'ya verir; oyuncu uygulamasının menüsü (`Navigasyon.tsx`) ve altbilgisi buradadır. Yönetici linki içermez.
   - `app/(oyuncu)/page.tsx`, `dersler/`, `dersler/[id]/`, `liderlik/`, `gorevler/`, `profil/`: Varsayılan olarak **Sunucu Bileşeni** olan sayfalar (`Metadata` tanımlı); yalnızca etkileşimli parçalar `"use client"` bileşenindedir. *(Hafta 5 Ders Notu)*
   - `app/admin/layout.tsx` & `app/admin/page.tsx`: Oyuncu uygulamasından tamamen **ayrı Yönetici Paneli** (kendi üst menüsü ve giriş formu vardır).
 
@@ -96,7 +96,7 @@ Bu dosya, projede **hangi parçanın nerede olduğunu**, **verilerin nereden ve 
 | `backend/parola.ts` | `scrypt` + rastgele tuz ile hash, `timingSafeEqual` ile karşılaştırma |
 | `backend/oturum.ts` | JWT imzalama/doğrulama ve `oturum` çerezi (7 gün, `httpOnly`, `sameSite: lax`, canlıda `secure`) |
 | `backend/kullanicilar.ts` | Prisma ile kullanıcı bulma ve oluşturma; `YONETICI_EPOSTA` ile kayıt olan yönetici olur |
-| `backend/dal.ts` | `mevcutKullanici()`, `girisGerekli()`, `yoneticiGerekli()`, `kimlikDogrula()` |
+| `backend/dal.ts` | `mevcutKullanici()`, `girisGerekli()`, `yoneticiGerekli()`, `girisDene()` |
 | `backend/oyuncular.ts` | Profil ve liderlik verisini veritabanından okur |
 | `backend/api.ts` → `yetkiKontrol()` | Route Handler'larda `401` (giriş yok) / `403` (yetki yok) |
 | `app/hesap/actions.ts` | `kayitOl`, `girisYap`, `cikisYap` Server Action'ları |
@@ -128,6 +128,26 @@ Yönerge kuralı: *istemci yalnızca "kullanıcı şu eylemi yaptı" der, kaç p
 - *Butona iki kez basılırsa iki kat XP gelir mi?* Hayır. Transaction'ın ilk adımı kullanıcı satırını günceller ve kilitler; ikinci istek bekler, dersin bugün yapıldığını görür ve XP yazmaz.
 - *Aynı rozet iki kez verilir mi?* Hayır, `kullanici_rozetleri` tablosunun bileşik birincil anahtarı engeller *(Hafta 9)*.
 - *Yeni eklenen rozeti eski oyuncular ne zaman alır?* Koşulu sağlıyorlarsa bir sonraki derslerinde veya görevlerinde.
+
+---
+
+## 4.1. Hafta 13 — Giriş Sınırı, Hata Sayfası, Ortam Değişkenleri, Silme Onayı
+
+**Kaynak:** *Hafta 13 Ders Notu — Full-Stack Entegrasyon ve Güvenlik*
+
+| Dosya | Görevi |
+| :--- | :--- |
+| `backend/sinir.ts` | Hatalı girişleri e-postaya göre sayar: 15 dakikada en fazla 5 |
+| `backend/dal.ts` → `girisDene()` | Üç giriş yolu da (oyuncu formu, yönetici formu, `POST /api/oturum`) buradan geçer; sınır aşılırsa API `429` döner |
+| `backend/env.ts` | `.env.local` değerlerini Zod ile doğrular; kodun geri kalanı `process.env` yerine `env` kullanır |
+| `frontend/components/HataEkrani.tsx` | Türkçe hata ekranı. `app/error.tsx`, `app/(oyuncu)/error.tsx` ve `app/admin/error.tsx` bunu gösterir |
+| `app/admin/SilDugmesi.tsx` | `useState` ile önce "Emin misin?" sorar, "Evet, sil" denince siler |
+
+**Sorulabilecekler:**
+- *Neden deneme, parolaya bakılmadan önce sayılıyor?* Aynı anda gönderilen 20 istek de sınırı aşamasın diye. Parola doğruysa sayaç sıfırlanır.
+- *Sayaç nerede duruyor?* Sunucunun belleğinde. Sunucu yeniden başlayınca sıfırlanır; birden çok sunucu varsa ortak bir depo gerekir.
+- *Oyuncu neden `app/layout.tsx` yerine `app/(oyuncu)/layout.tsx` içinde okunuyor?* `error.tsx` kendi klasöründeki düzenin hatasını yakalamaz, hata bir üst klasöre gider. Kök düzenin üstü olmadığı için okuma bir alt klasöre taşındı; hatayı artık `app/error.tsx` yakalıyor.
+- *Notta `reset()` var, burada neden `retry()`?* Projedeki Next.js 16.5'te `reset()` veriyi sunucudan yeniden istemez, `retry()` ister.
 
 ---
 
@@ -199,3 +219,4 @@ Yönerge kuralı: *istemci yalnızca "kullanıcı şu eylemi yaptı" der, kaç p
   - `app/(oyuncu)/gorevler/actions.ts` (`odulAlAction`), `frontend/components/GorevKarti.tsx` (`useActionState` + ilerleme çubuğu + Ödülü Al) ve `app/(oyuncu)/gorevler/page.tsx` birbirine bağlandı; kullanılmayan `GorevListesiIstemci.tsx` silindi.
   - `app/admin/GorevFormu.tsx` ile yönetici paneline görev düzenleme desteği eklendi (`gorevKaydetAction`, `GOREV_KOSULLARI`, `gunBicimi`).
   - 360px mobil görünümde bölünen/kesilen metinler `GorevKarti.tsx`, `LiderlikTablosuIstemci.tsx` ve `IsaretKarti.tsx` dosyalarında Tailwind sınıflarıyla (`shrink-0`, `whitespace-nowrap`, `flex-wrap`) düzeltildi.
+- **Hafta 13 Eksikleri Tamamlandı:** Giriş denemesi sınırı, Türkçe hata sayfaları, ortam değişkenlerinin Zod ile doğrulanması ve yönetici panelinde silme onayı eklendi (bkz. bölüm 4.1).

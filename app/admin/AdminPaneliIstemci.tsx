@@ -1,11 +1,12 @@
 "use client";
 
-import { Award, LogOut, Trash2 } from "lucide-react";
+import { Award, LogOut } from "lucide-react";
 import type { SunucuGorevi } from "@/backend/gorevDeposu";
 import { gunBicimi } from "@/backend/oyunlastirma";
 import type { Rozet } from "@/backend/tipler";
 import GorevFormu from "./GorevFormu";
 import RozetFormu from "./RozetFormu";
+import SilDugmesi from "./SilDugmesi";
 import { adminCikisYap, gorevSilAction, rozetSilAction } from "./actions";
 
 export default function AdminPaneliIstemci({
@@ -51,14 +52,10 @@ export default function AdminPaneliIstemci({
                       {gunBicimi.format(gorev.bitisTarihi)}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => gorevSilAction(gorev.id)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
-                    <span>Sil</span>
-                  </button>
+                  <SilDugmesi
+                    ad={gorev.baslik}
+                    sil={() => gorevSilAction(gorev.id)}
+                  />
                 </div>
                 <details>
                   <summary className="cursor-pointer text-xs font-medium text-brand">
@@ -94,14 +91,10 @@ export default function AdminPaneliIstemci({
                     </p>
                     <p className="text-xs text-ink-muted">{rozet.kosulMetni}</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => rozetSilAction(rozet.id)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
-                    <span>Sil</span>
-                  </button>
+                  <SilDugmesi
+                    ad={rozet.ad}
+                    sil={() => rozetSilAction(rozet.id)}
+                  />
                 </div>
                 <details>
                   <summary className="cursor-pointer text-xs font-medium text-brand">
