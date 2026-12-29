@@ -2,11 +2,13 @@
 
 **HandLingo**, Türk İşaret Dili (TİD) öğrenme sürecini pasif video izleme deneyiminden çıkarıp Duolingo tarzı aşamalı dersler, etkileşimli pratikler ve oyunlaştırma ögeleriyle aktif ve sürdürülebilir bir öğrenme alışkanlığına dönüştüren full-stack bir web uygulamasıdır.
 
+**Canlı adres:** https://handlingo-nine.vercel.app
+
 ---
 
 ## 👥 Proje Ekibi
 
-| Ad Soyad | Öğrenci No | GitHub | Planlanan Sorumluluk Alanları |
+| Ad Soyad | Öğrenci No | GitHub | Geliştirdiği Bölümler |
 | :--- | :--- | :--- | :--- |
 | **Mehmet Günhan** | `23020021049` | [@mgunhan19](https://github.com/mgunhan19) | Proje mimarisi, veritabanı şeması (Prisma/PostgreSQL), kimlik doğrulama ve rol yönetimi (kendi oturum katmanımız), sunucu tarafı oyunlaştırma motoru (XP, seviye, rozet, streak), ders ve pratik akışı, yönetici (Admin) paneli |
 | **Feyzi Can Cingözler** | `23020021039` | [@feyzican](https://github.com/feyzican) | Liderlik tablosu, görevler / meydan okumalar, responsive arayüz ve dark mode |
@@ -18,6 +20,30 @@
 - **Oyunlaştırılan Etkinlik:** Türk İşaret Dili (TİD) alfabesini harf harf öğrenme, temel günlük kelimeleri/selamlaşmaları kavrama ve düzenli pratik (quiz, eşleştirme ve tekrar oturumları) yapma.
 - **Hedef Kullanıcı:** İşaret dili öğrenmek isteyen gençler, üniversite öğrencileri, yetişkinler ve işitme engelli bireylerle iletişim kurmak isteyen herkes.
 - **Temel Öğrenme Döngüsü:** Harfi/işareti öğren → Etkileşimli pratik ve quiz tamamla → Sunucuda doğrulanmış XP kazan → Seviye atla, seri (streak) koru ve rozet aç → Liderlik tablosunda yüksel.
+
+---
+
+## 📸 Ekran Görüntüleri
+
+Görüntülerdeki kişiler örnek veridir.
+
+### Masaüstü
+
+| Sayfa | Açık tema | Koyu tema |
+| :--- | :---: | :---: |
+| **Ana sayfa** | <img src="ekran-goruntuleri/ana-sayfa-masaustu-acik.jpg" width="400" alt="Ana sayfa, masaüstü, açık tema"> | <img src="ekran-goruntuleri/ana-sayfa-masaustu-koyu.jpg" width="400" alt="Ana sayfa, masaüstü, koyu tema"> |
+| **Ders yolu** | <img src="ekran-goruntuleri/dersler-masaustu-acik.jpg" width="400" alt="Ders yolu, masaüstü, açık tema"> | <img src="ekran-goruntuleri/dersler-masaustu-koyu.jpg" width="400" alt="Ders yolu, masaüstü, koyu tema"> |
+| **Profil** | <img src="ekran-goruntuleri/profil-masaustu-acik.jpg" width="400" alt="Profil, masaüstü, açık tema"> | <img src="ekran-goruntuleri/profil-masaustu-koyu.jpg" width="400" alt="Profil, masaüstü, koyu tema"> |
+| **Liderlik tablosu** | <img src="ekran-goruntuleri/liderlik-masaustu-acik.jpg" width="400" alt="Liderlik tablosu, masaüstü, açık tema"> | <img src="ekran-goruntuleri/liderlik-masaustu-koyu.jpg" width="400" alt="Liderlik tablosu, masaüstü, koyu tema"> |
+
+### Mobil
+
+| Sayfa | Açık tema | Koyu tema |
+| :--- | :---: | :---: |
+| **Ana sayfa** | <img src="ekran-goruntuleri/ana-sayfa-mobil-acik.jpg" width="240" alt="Ana sayfa, mobil, açık tema"> | <img src="ekran-goruntuleri/ana-sayfa-mobil-koyu.jpg" width="240" alt="Ana sayfa, mobil, koyu tema"> |
+| **Ders** | <img src="ekran-goruntuleri/ders-mobil-acik.jpg" width="240" alt="Ders, mobil, açık tema"> | <img src="ekran-goruntuleri/ders-mobil-koyu.jpg" width="240" alt="Ders, mobil, koyu tema"> |
+| **Görevler** | <img src="ekran-goruntuleri/gorevler-mobil-acik.jpg" width="240" alt="Görevler, mobil, açık tema"> | <img src="ekran-goruntuleri/gorevler-mobil-koyu.jpg" width="240" alt="Görevler, mobil, koyu tema"> |
+| **Profil** | <img src="ekran-goruntuleri/profil-mobil-acik.jpg" width="240" alt="Profil, mobil, açık tema"> | <img src="ekran-goruntuleri/profil-mobil-koyu.jpg" width="240" alt="Profil, mobil, koyu tema"> |
 
 ---
 
@@ -40,7 +66,8 @@ Yönerge doğrultusunda **4 zorunlu** ve **2 seçmeli** oyunlaştırma ögesi se
 
 Dersler Duolingo'daki gibi sırayla açılan bir yoldur (`backend/mufredat.ts`):
 
-- Her derste 3-5 yeni işaret vardır. Bir işaret önce videosuyla öğretilir, sonra sorulur.
+- Şu an yayında 8 ders ve 32 kelime var. Harf dersleri planda hazır, videoları tamamlanınca açılacak.
+- Her derste 4 yeni işaret vardır. Bir işaret önce videosuyla öğretilir, sonra sorulur.
 - Kelime öğretilir öğretilmez o kelimeyle ilgili sorular gelir: videodan kelimeyi seçme, kelimeyi harflerinden kurma, doğru videoyu seçme. Ders sonuna doğru doğru/yanlış sorusu ve eşleştirme vardır.
 - Ders sonunda her kelimenin öğrenilip öğrenilmediği ayrı ayrı gösterilir.
 - Sorular ve şıklar yalnızca o ana kadar öğretilmiş işaretlerden gelir.
@@ -79,7 +106,7 @@ Dersler Duolingo'daki gibi sırayla açılan bir yoldur (`backend/mufredat.ts`):
 | Rozet Adı | Açıklama | Otomatik Kazanma Koşulu (Sunucu Kontrolü) |
 | :--- | :--- | :--- |
 | **İlk Adım** | İşaret dili yolculuğuna ilk adımı attın. | En az `1` ders tamamlamak |
-| **Alfabe Kaşifi** | Temel harflerde ustalaşmaya başladın. | `5` farklı dersi tamamlamak |
+| **Alfabe Kaşifi** | Temel işaretlerde ustalaşmaya başladın. | `5` farklı dersi tamamlamak |
 | **Hatasız Usta** | Kusursuz odaklanma ile dersi bitirdin. | En az `1` ders veya pratiği `%100` doğrulukla (hatasız) tamamlamak |
 | **Alev Bekçisi** | Düzenli çalışma alışkanlığı kazandın. | Art arda `3` gün günlük seri (`streak >= 3`) yakalamak |
 | **Görev Avcısı** | Meydan okumaları başarıyla tamamladın. | Yönetici tanımlı en az `3` süreli görevi tamamlamak |
@@ -94,7 +121,7 @@ Dersler Duolingo'daki gibi sırayla açılan bir yoldur (`backend/mufredat.ts`):
 - **Kimlik Doğrulama:** `scrypt` tuzlu parola hash + `jose` imzalı `httpOnly` JWT çerez + DAL. Auth.js yerine Hafta 12 ders notundaki kendi yazdığımız oturum katmanı seçildi; roller (`oyuncu`, `yonetici`) her istekte sunucuda veritabanından kontrol edilir. Kayıt, e-postaya gönderilen 6 haneli kodla tamamlanır (`nodemailer` + Gmail SMTP)
 - **Doğrulama:** Zod 4 (ortak sunucu şemaları)
 - **Arayüz:** Tailwind CSS (mobil/tablet/masaüstü responsive + Dark Mode)
-- **Dağıtım:** Vercel + Yönetilen PostgreSQL (Neon / Supabase)
+- **Dağıtım:** Vercel + yönetilen PostgreSQL (Supabase)
 
 ---
 
@@ -239,4 +266,16 @@ Yönetici hesabının bilgileri güvenlik nedeniyle depoda yer almaz, teslimde a
 
 ## 🤖 Yapay Zekâ Kullanım Beyanı
 
-Proje geliştirme sürecinde yapay zekâ araçlarından kod inceleme, hata ayıklama, mimari kontrol ve görev rehberinin hazırlanması aşamalarında destek alınmıştır. Tüm veritabanı tasarımı, sunucu doğrulamaları, arayüz düzenlemeleri ve Blender ile hazırlanan işaret videoları ekip üyeleri tarafından incelenip test edilerek projeye entegre edilmiştir.
+Bu projede yapay zekâ araçlarından yararlandık ve **kodun önemli bir bölümünü yapay zekâ yazdı**. Ne istediğimize biz karar verdik, sonuçları inceleyip onayladık.
+
+| Bölüm | Kullanılan araç | Yapay zekânın katkısı |
+| :--- | :--- | :--- |
+| İlk arayüz ve sayfalar | Antigravity | Kodun yazılması |
+| Kayıt, giriş, roller ve e-posta doğrulama | Claude | Kodun yazılması ve test edilmesi |
+| XP, günlük seri, rozetler ve ders akışı | Claude | Kodun yazılması ve test edilmesi |
+| Su samuru karakteri ve 32 işaret videosu | Claude + Blender | Karakteri ve hareketleri oluşturan Python betiklerinin yazılması. Hareketler TİD Sözlüğü videolarına bakılarak ayarlandı; yapay zekâ ile görsel üreten bir araç kullanılmadı |
+| Görevler bölümü | Claude | Adım adım rehber ve örnek kod hazırlanması |
+| Hafta 13 güvenlik adımları (giriş sınırı, hata sayfaları, ortam değişkeni kontrolü, silme onayı) | Claude | Kodun yazılması ve test edilmesi |
+| README ve proje notları | Claude | Metnin ve ekran görüntülerinin hazırlanması |
+
+Claude ile yazılan commit'lerin çoğunda `Co-Authored-By: Claude` satırı bulunur.
