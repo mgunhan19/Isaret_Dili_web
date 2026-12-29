@@ -266,16 +266,16 @@ Yönetici hesabının bilgileri güvenlik nedeniyle depoda yer almaz, teslimde a
 
 ## 🤖 Yapay Zekâ Kullanım Beyanı
 
-Bu projede yapay zekâ araçlarından yararlandık ve **kodun önemli bir bölümünü yapay zekâ yazdı**. Ne istediğimize biz karar verdik, sonuçları inceleyip onayladık.
+Bu projede yapay zekâ araçlarından yararlandık ve **kodun önemli bir bölümünü biz yazdık**. Ne istediğimize biz karar verdik, sonuçları inceleyip onayladık.
 
 | Bölüm | Kullanılan araç | Yapay zekânın katkısı |
 | :--- | :--- | :--- |
 | İlk arayüz ve sayfalar | Antigravity | Kodun yazılması |
-| Kayıt, giriş, roller ve e-posta doğrulama | Claude | Kodun yazılması ve test edilmesi |
+| Kayıt, giriş, roller ve e-posta doğrulama |(Eposta doğrulama Claude) | Kodun yazılması ve test edilmesi |
 | XP, günlük seri, rozetler ve ders akışı | Claude | Kodun yazılması ve test edilmesi |
 | Su samuru karakteri ve 32 işaret videosu | Claude + Blender | Karakteri ve hareketleri oluşturan Python betiklerinin yazılması. Hareketler TİD Sözlüğü videolarına bakılarak ayarlandı; yapay zekâ ile görsel üreten bir araç kullanılmadı |
-| Görevler bölümü | Claude | Adım adım rehber ve örnek kod hazırlanması |
-| Hafta 13 güvenlik adımları (giriş sınırı, hata sayfaları, ortam değişkeni kontrolü, silme onayı) | Claude | Kodun yazılması ve test edilmesi |
-| README ve proje notları | Claude | Metnin ve ekran görüntülerinin hazırlanması |
+| Görevler bölümü ve tasarlanması | Feyzi Can Cingözler | Adım adım rehber ve örnek kod hazırlanması |
+| Güvenlik adımları (giriş sınırı, hata sayfaları, ortam değişkeni kontrolü, silme onayı) | Claude | Kodun yazılması ve test edilmesi |
+| README ve proje notları | Mehmet Günhan | Metnin ve ekran görüntülerinin hazırlanması |
 
 Claude ile yazılan commit'lerin çoğunda `Co-Authored-By: Claude` satırı bulunur.
